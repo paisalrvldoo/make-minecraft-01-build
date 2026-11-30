@@ -14,6 +14,7 @@ export class Input {
 
     window.addEventListener('keydown', (e) => {
       this.keys.add(e.code);
+      // Digit presses are queued rather than applied here, so a quick 1–5 still lands in order.
       if (e.code.startsWith('Digit')) {
         const n = Number(e.code.slice(5));
         if (n >= 1 && n <= 9) this.slotKeys.push(n);
@@ -21,6 +22,7 @@ export class Input {
       if (['Space', 'ArrowUp', 'ArrowDown'].includes(e.code)) e.preventDefault();
     });
     window.addEventListener('keyup', (e) => this.keys.delete(e.code));
+    // A window that loses focus should not keep a key stuck down.
     window.addEventListener('blur', () => this.keys.clear());
 
     canvas.addEventListener('mousedown', (e) => {
@@ -44,6 +46,7 @@ export class Input {
     });
     document.addEventListener('pointerlockchange', () => {
       this.locked = document.pointerLockElement === this.canvas;
+      // Losing the lock mid-dig must not hold the button for the next frame.
       if (!this.locked) { this.breakDown = false; this.placeDown = false; }
       this.onLockChange?.(this.locked);
     });
@@ -53,17 +56,20 @@ export class Input {
     }, { passive: false });
   }
 
+  /** Consume the mouse movement gathered since the last frame. */
   takeMouse() {
     const d = { dx: this.dx, dy: this.dy };
     this.dx = 0; this.dy = 0;
     return d;
   }
 
+  /** The next queued hotbar key as a zero-based slot, or null. */
   takeSlot() {
     const n = this.slotKeys.shift();
     return n === undefined ? null : n - 1;
   }
 
+  /** Consume the wheel direction gathered since the last frame. */
   takeWheel() {
     const w = this.wheel;
     this.wheel = 0;
