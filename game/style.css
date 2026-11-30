@@ -219,9 +219,9 @@ body[data-mode="win"] #end-screen { display: grid; }
 
 .title-wrap { text-align: center; max-width: 62rem; }
 .title-mark {
-  font-size: clamp(46px, 8.6vw, 120px);
+  font-size: clamp(40px, 7.4vw, 104px);
   font-weight: 800;
-  letter-spacing: 0.14em;
+  letter-spacing: 0.06em;
   line-height: 0.9;
   margin: 0;
   color: transparent;
