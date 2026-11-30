@@ -1,5 +1,5 @@
-// fx.js: small additive particle sparks for breaks, places and twin-syncs. One pooled Points
-// cloud, so effects never allocate during play.
+// fx.js: small additive particle sparks for breaks, places and twin-syncs. All of it lives in one
+// pooled Points cloud, so effects never allocate during play.
 import * as THREE from '../vendor/three.module.min.js';
 
 const MAX = 420;
@@ -9,6 +9,7 @@ export function createFx(scene) {
   const colors = new Float32Array(MAX * 3);
   const life = new Float32Array(MAX);
   const vel = new Float32Array(MAX * 3);
+  // Park every particle below the world until its first burst claims the slot.
   for (let i = 0; i < MAX; i += 1) positions[i * 3 + 1] = -999;
 
   const geo = new THREE.BufferGeometry();
@@ -30,6 +31,7 @@ export function createFx(scene) {
   let cursor = 0;
   const c = new THREE.Color();
 
+  /** Claim `count` free particles at a point and throw them upward and outward in the block's colour. */
   function burst(x, y, z, hex, count = 18, spread = 3.2) {
     c.set(hex);
     for (let i = 0; i < count; i += 1) {
@@ -48,6 +50,7 @@ export function createFx(scene) {
     geo.attributes.color.needsUpdate = true;
   }
 
+  /** Age the live particles, pull them down and retire the dead. */
   function update(dt) {
     let dirty = false;
     for (let i = 0; i < MAX; i += 1) {
