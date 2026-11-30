@@ -31,21 +31,21 @@ const fragment = /* glsl */ `
 
   void main() {
     vec3 d = normalize(vDir);
-    float t = clamp(d.y * 0.5 + 0.5, 0.0, 1.0);
-    vec3 col = mix(uLow, uMid, smoothstep(0.30, 0.58, t));
-    col = mix(col, uTop, smoothstep(0.55, 0.95, t));
+    // Indigo overhead, rose through the middle, a hot amber band hugging the horizon.
+    vec3 col = mix(uMid, uTop, smoothstep(0.02, 0.58, d.y));
+    col = mix(uLow, col, smoothstep(-0.06, 0.22, d.y));
 
     float sun = max(dot(d, normalize(uSunDir)), 0.0);
-    col += uSun * pow(sun, 220.0) * 0.9;
-    col += uSun * pow(sun, 16.0) * 0.20;
-    col += uSun * pow(sun, 3.0) * 0.06;
+    col += uSun * pow(sun, 420.0) * 1.1;
+    col += uSun * pow(sun, 9.0) * 0.16;
+    col += uSun * pow(sun, 2.0) * 0.09;
 
     // Below the horizon falls away into deep dusk haze, so the floating islands read as floating.
-    col = mix(vec3(0.065, 0.082, 0.14), col, smoothstep(-0.42, 0.015, d.y));
+    col = mix(vec3(0.045, 0.043, 0.09), col, smoothstep(-0.5, 0.0, d.y));
 
     float cloud = bands(d);
-    col = mix(col, vec3(1.0, 0.94, 0.86), cloud * 0.55);
-    col += uSun * cloud * 0.12;
+    col = mix(col, vec3(1.0, 0.72, 0.58), cloud * 0.38);
+    col += uSun * cloud * 0.10;
 
     gl_FragColor = vec4(col, 1.0);
   }
@@ -57,7 +57,8 @@ export function createSky(scene) {
     uMid: { value: new THREE.Color(PALETTE.skyMid) },
     uLow: { value: new THREE.Color(PALETTE.skyLow) },
     uSun: { value: new THREE.Color(PALETTE.sun) },
-    uSunDir: { value: new THREE.Vector3(0.62, 0.40, -0.55).normalize() },
+    // The sun sits low down the wall, so looking along the mirror runs into the sunset.
+    uSunDir: { value: new THREE.Vector3(0.20, 0.13, -0.97).normalize() },
     uTime: { value: 0 },
   };
   const material = new THREE.ShaderMaterial({
@@ -74,7 +75,7 @@ export function createSky(scene) {
   scene.add(dome);
 
   scene.background = new THREE.Color(PALETTE.skyMid);
-  scene.fog = new THREE.Fog(PALETTE.fog, 52, 168);
+  scene.fog = new THREE.Fog(PALETTE.fog, 58, 195);
 
   return {
     dome,
@@ -86,11 +87,11 @@ export function createSky(scene) {
   };
 }
 
-/** A warm key light and soft sky fill for the Reflection and props (voxels bake their own shade). */
+/** A warm low key light and a cool sky fill for the Reflection and props (voxels bake their own shade). */
 export function addWorldLights(scene) {
-  const key = new THREE.DirectionalLight(0xffe0b0, 2.2);
-  key.position.set(-30, 60, -20);
+  const key = new THREE.DirectionalLight(0xffb277, 1.45);
+  key.position.set(-24, 22, -46);
   scene.add(key);
-  const fill = new THREE.HemisphereLight(0xbfe8ff, 0xffb98a, 1.1);
+  const fill = new THREE.HemisphereLight(0x6f7cff, 0xff9a5c, 0.62);
   scene.add(fill);
 }
