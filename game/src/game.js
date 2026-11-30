@@ -93,6 +93,8 @@ export class MirrorMason {
     this.placeTimer = 0;
     this.slot = 0;
     this.inventory = {};
+    // Only a staged screenshot sets a free camera; play always rides the mason's eyes.
+    this.shotCamera = null;
     for (const k of HOTBAR) this.inventory[k] = RULES.blocksPerKind;
     this.blocksSaved = HOTBAR.reduce((n, k) => n + this.inventory[k], 0);
     // A fresh run has no target yet: the previous run's hit would point at blocks that are gone.
@@ -227,6 +229,11 @@ export class MirrorMason {
     this.player.look(input.takeMouse());
     const wasGrounded = this.player.onGround;
     this.player.update(dt, input, this.world);
+    if (this.shotCamera) {
+      // A staged shot frames the world from outside the body; nothing else moves the camera.
+      this.camera.position.copy(this.shotCamera.pos);
+      this.camera.lookAt(this.shotCamera.target);
+    }
     this.player.pos.x = Math.min(this.player.pos.x, -0.42);
     if (!wasGrounded && this.player.onGround === false && this.player.vel.y > 2) this.audio.jump();
 
