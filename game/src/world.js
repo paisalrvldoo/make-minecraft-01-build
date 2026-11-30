@@ -1,6 +1,6 @@
-// The voxel world: a flat array of block kinds plus the one rule that shapes MIRRORMASON, every
-// edit landing on both sides of the wall at once.
-import { AIR, WORLD, mirrorIndex } from './config.js';
+// world.js: the voxel world in world coordinates — the wall is the plane x = 0, your side is
+// negative x — plus the one rule that shapes MIRRORMASON: every edit lands on both sides at once.
+import { AIR, WORLD, mirrorX } from './config.js';
 
 export class VoxelWorld {
   constructor() {
@@ -8,12 +8,13 @@ export class VoxelWorld {
     this.dirty = new Set();
   }
 
+  /** A block coordinate (its minimum corner) is inside the world. */
   inside(x, y, z) {
-    return x >= 0 && x < WORLD.w && y >= 0 && y < WORLD.h && z >= 0 && z < WORLD.d;
+    return x >= -WORLD.ox && x < WORLD.w - WORLD.ox && y >= 0 && y < WORLD.h && z >= -WORLD.oz && z < WORLD.d - WORLD.oz;
   }
 
   index(x, y, z) {
-    return (y * WORLD.d + z) * WORLD.w + x;
+    return (y * WORLD.d + z + WORLD.oz) * WORLD.w + x + WORLD.ox;
   }
 
   get(x, y, z) {
@@ -29,7 +30,7 @@ export class VoxelWorld {
 
   /** Set a block and its twin across the wall. Returns true when either side changed. */
   setMirrored(x, y, z, kind) {
-    const mx = mirrorIndex(x);
+    const mx = mirrorX(x);
     if (!this.inside(x, y, z) || !this.inside(mx, y, z)) return false;
     const a = this.index(x, y, z), b = this.index(mx, y, z);
     if (this.data[a] === kind && this.data[b] === kind) return false;
@@ -41,7 +42,7 @@ export class VoxelWorld {
   }
 
   markDirty(x, z) {
-    this.dirty.add(`${x >> 4},${z >> 4}`);
+    this.dirty.add(`${Math.floor((x + WORLD.ox) / 16)},${Math.floor((z + WORLD.oz) / 16)}`);
   }
 
   takeDirty() {

@@ -22,11 +22,11 @@ function islandEdge(x, z, side) {
 
 function leftHeight(x, z, seed) {
   const wx = x - WORLD.ox;
-  const base = 15 + fbm2(wx * 0.11, z * 0.09, seed + 11, 3) * 7;
+  const base = 11 + fbm2(wx * 0.11, z * 0.09, seed + 11, 3) * 4;
   let h = Math.round(base);
   // Broad mesa shelves.
   const shelf = fbm2(wx * 0.055 + 8, z * 0.05, seed + 23, 2);
-  if (shelf > 0.6) h += 3;
+  if (shelf > 0.62) h += 2;
   // A few pits in the shelf (void, not a floor): something to jump.
   const pit = fbm2(wx * 0.33 + 3, z * 0.33 + 9, seed + 41, 2);
   const nearSpawn = Math.abs(z - 32) < 6 && Math.abs(wx + 6) < 7;
@@ -36,10 +36,10 @@ function leftHeight(x, z, seed) {
 
 function rightHeight(x, z, seed) {
   const wx = x - WORLD.ox;
-  const base = 13 + fbm2(wx * 0.13 + 40, z * 0.1, seed + 71, 3) * 9;
+  const base = 10 + fbm2(wx * 0.13 + 40, z * 0.1, seed + 71, 3) * 5;
   let h = Math.round(base);
   const ridge = fbm2(wx * 0.3 + 2, z * 0.3, seed + 89, 2);
-  if (ridge > 0.64) h += 4;
+  if (ridge > 0.66) h += 3;
   // Chasms: the mirror of your flat ground is often empty air.
   const chasm = fbm2(wx * 0.2 + 17, z * 0.13 + 5, seed + 101, 3);
   const nearSpawn = Math.abs(z - 32) < 5 && Math.abs(wx - 6) < 6;
@@ -47,10 +47,11 @@ function rightHeight(x, z, seed) {
   return h;
 }
 
-function fillColumn(world, x, z, h, style, rng) {
+function fillColumn(world, xi, zi, h, style, rng) {
   if (h < SEA) return;
   const depth = 3 + Math.floor(rng() * 4);
   const bottom = Math.max(SEA, h - depth);
+  const x = xi - WORLD.ox, z = zi - WORLD.oz;
   for (let y = bottom; y <= h; y += 1) {
     let kind = y < h - 2 ? EMBERSLATE : GLASSTONE;
     if (y === h) {
@@ -65,8 +66,9 @@ function fillColumn(world, x, z, h, style, rng) {
   }
 }
 
-function addSpire(world, x, z, top, rng) {
+function addSpire(world, xi, zi, top, rng) {
   const height = 2 + Math.floor(rng() * 3);
+  const x = xi - WORLD.ox, z = zi - WORLD.oz;
   for (let i = 1; i <= height && top + i < WORLD.h; i += 1) world.setRaw(x, top + i, z, DUSKROOT);
   world.setRaw(x, top + height + 1, z, MIRRORQUARTZ);
 }
@@ -93,10 +95,10 @@ export function generateWorld(world, seed) {
       fillColumn(world, x, z, h, 'right', rng);
       // Lava pools sit in the low basins of the Reflection side.
       if (h >= SEA && h <= 9) {
-        for (let y = SEA - 1; y <= h; y += 1) world.setRaw(x, y, z, EMBERGLASS);
+        for (let y = SEA - 1; y <= h; y += 1) world.setRaw(x - WORLD.ox, y, z - WORLD.oz, EMBERGLASS);
       }
       // Quartz crystals catch the light on high ground.
-      if (h > 19 && rng() < 0.05) world.setRaw(x, h + 1, z, MIRRORQUARTZ);
+      if (h > 14 && rng() < 0.05) world.setRaw(x - WORLD.ox, h + 1, z - WORLD.oz, MIRRORQUARTZ);
     }
   }
 
@@ -136,16 +138,34 @@ export function generateWorld(world, seed) {
     const rh = heightRight[z * WORLD.w + mx];
     const ay = h + 1 + 0.62;
     const by = rh >= SEA ? rh + 1 + 0.62 : h + 1 + 0.62;
+    const ax = x - WORLD.ox + 0.5;
     shards.push({
-      ax: x + 0.5, ay, az: z + 0.5,
-      bx: mx + 0.5, by, bz: z + 0.5,
+      ax, ay, az: z - WORLD.oz + 0.5,
+      bx: mx - WORLD.ox + 0.5, by, bz: z - WORLD.oz + 0.5,
       got: false, glow: 0,
     });
   }
 
+  // The mason's overlook: a quartz-rimmed deck held up by four glasstone legs, high enough to see
+  // both halves of the world on the first frame.
+  const sx = -12.5, sz = 0.5;
+  const groundY = world.surfaceY(Math.floor(sx), Math.floor(sz));
+  let deckY = groundY + 5;
+  for (let y = deckY; y < WORLD.h - 1; y += 1) world.setRaw(Math.floor(sx), y, Math.floor(sz), AIR);
+  for (let dz = -3; dz <= 2; dz += 1) {
+    for (let dx = -3; dx <= 2; dx += 1) {
+      const bx = Math.floor(sx) + dx, bz = Math.floor(sz) + dz;
+      for (let y = deckY + 1; y <= deckY + 9; y += 1) world.setRaw(bx, y, bz, AIR);
+      world.setRaw(bx, deckY, bz, dx === -3 || dx === 2 || dz === -3 || dz === 2 ? MIRRORQUARTZ : GLASSTONE);
+      if (dx === -3 || dx === 2 || dz === -3 || dz === 2) {
+        for (let y = Math.max(SEA, deckY - 3); y < deckY; y += 1) world.setRaw(bx, y, bz, GLASSTONE);
+      }
+    }
+  }
+
   return {
     shards,
-    spawn: { x: -6.5, y: (heightLeft[32 * WORLD.w + 26] < 0 ? 20 : heightLeft[32 * WORLD.w + 26] + 2), z: 32.5 },
+    spawn: { x: sx, y: deckY + 1.05, z: sz },
     heights: { left: heightLeft, right: heightRight },
   };
 }

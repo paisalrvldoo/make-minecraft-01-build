@@ -32,23 +32,23 @@ export const EMBERGLASS = 6;
 // kind: id, name, colour, whether it glows, and whether it can be placed from the hotbar.
 export const BLOCKS = [
   null,
-  { id: GLASSTONE, name: 'Glasstone', color: '#9fd6cb', glow: 0.0, placeable: true, icon: '#8ecfc2' },
-  { id: EMBERSLATE, name: 'Emberslate', color: '#585268', glow: 0.0, placeable: true, icon: '#5b556d' },
-  { id: DUSKROOT, name: 'Duskroot', color: '#8a5738', glow: 0.0, placeable: true, icon: '#9a6038' },
-  { id: MIRRORQUARTZ, name: 'Mirror Quartz', color: '#d9d2ff', glow: 0.85, placeable: true, icon: '#e7e2ff' },
-  { id: FLUXGLASS, name: 'Fluxglass', color: '#6fe6ef', glow: 0.55, placeable: true, icon: '#6fe6ef' },
-  { id: EMBERGLASS, name: 'Emberglass', color: '#ff8a3c', glow: 1.0, placeable: false, icon: '#ff8a3c' },
+  { id: GLASSTONE, name: 'Glasstone', color: '#7db8ab', glow: 0.0, placeable: true, icon: '#84c4b6' },
+  { id: EMBERSLATE, name: 'Emberslate', color: '#474050', glow: 0.0, placeable: true, icon: '#585068' },
+  { id: DUSKROOT, name: 'Duskroot', color: '#8b5230', glow: 0.0, placeable: true, icon: '#9b5c33' },
+  { id: MIRRORQUARTZ, name: 'Mirror Quartz', color: '#c9bdf5', glow: 0.85, placeable: true, icon: '#ded5ff' },
+  { id: FLUXGLASS, name: 'Fluxglass', color: '#4ccddb', glow: 0.55, placeable: true, icon: '#5fe0ec' },
+  { id: EMBERGLASS, name: 'Emberglass', color: '#ff6a22', glow: 1.0, placeable: false, icon: '#ff7a33' },
 ];
 
 export const HOTBAR = [GLASSTONE, EMBERSLATE, DUSKROOT, MIRRORQUARTZ, FLUXGLASS];
 
 // A warm, bright palette used by the sky, fog, HUD and glow.
 export const PALETTE = {
-  skyTop: '#2f6fb8',
-  skyMid: '#7fc6e8',
-  skyLow: '#ffd7a0',
-  sun: '#fff1c4',
-  fog: '#f3cf9e',
+  skyTop: '#2b62a8',
+  skyMid: '#84c9e4',
+  skyLow: '#ffd39a',
+  sun: '#fff0be',
+  fog: '#f6d3a6',
   mirror: '#a8f7ff',
   ink: '#20182b',
   ember: '#ff8a3c',

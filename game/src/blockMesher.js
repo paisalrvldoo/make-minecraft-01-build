@@ -14,11 +14,16 @@ const FACES = [
 
 const AO_LEVELS = [0.52, 0.68, 0.84, 1.0];
 const rgbCache = new Map();
+function toLinear(c) {
+  return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+}
+
 function rgb(hex) {
   let v = rgbCache.get(hex);
   if (!v) {
     const n = parseInt(hex.slice(1), 16);
-    v = [((n >> 16) & 255) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255];
+    // Vertex colours arrive raw, so convert the palette's sRGB hex into the renderer's linear space.
+    v = [toLinear(((n >> 16) & 255) / 255), toLinear(((n >> 8) & 255) / 255), toLinear((n & 255) / 255)];
     rgbCache.set(hex, v);
   }
   return v;
@@ -30,7 +35,6 @@ function blockTint(kind, x, y, z) {
   return 0.9 + (h - Math.floor(h)) * 0.2;
 }
 
-const NEIGHBOR = [[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1]];
 function solidAt(world, x, y, z) {
   return !isClear(world.get(x, y, z));
 }
@@ -87,12 +91,12 @@ class Bucket {
   }
 }
 
-/** Build the lit and glow geometries for the chunk whose corner is (cx * 16, 0, cz * 16). */
+/** Build the lit and glow geometries for the chunk whose index corner is (cx * 16, 0, cz * 16). */
 export function buildChunk(world, cx, cz) {
   const lit = new Bucket();
   const glow = new Bucket();
-  const x0 = cx * 16, z0 = cz * 16;
-  const x1 = Math.min(x0 + 16, WORLD.w), z1 = Math.min(z0 + 16, WORLD.d);
+  const x0 = cx * 16 - WORLD.ox, z0 = cz * 16 - WORLD.oz;
+  const x1 = Math.min(x0 + 16, WORLD.w - WORLD.ox), z1 = Math.min(z0 + 16, WORLD.d - WORLD.oz);
   for (let y = 0; y < WORLD.h; y += 1) {
     for (let z = z0; z < z1; z += 1) {
       for (let x = x0; x < x1; x += 1) {
@@ -111,4 +115,3 @@ export function buildChunk(world, cx, cz) {
 
 export const CHUNKS_X = WORLD.w / 16;
 export const CHUNKS_Z = WORLD.d / 16;
-export { NEIGHBOR };
