@@ -19,10 +19,10 @@ function glowTexture() {
 export function createTwinShards(scene) {
   const group = new THREE.Group();
   scene.add(group);
-  const geo = new THREE.OctahedronGeometry(0.38, 0);
-  const mat = new THREE.MeshBasicMaterial({ color: 0xe2fdff, toneMapped: false });
-  const haloGeo = new THREE.OctahedronGeometry(0.62, 0);
-  const haloMat = new THREE.MeshBasicMaterial({ color: 0x7fe8ff, transparent: true, opacity: 0.22, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false });
+  const geo = new THREE.OctahedronGeometry(0.3, 0);
+  const mat = new THREE.MeshBasicMaterial({ color: 0xdffbff, toneMapped: false });
+  const haloGeo = new THREE.OctahedronGeometry(0.5, 0);
+  const haloMat = new THREE.MeshBasicMaterial({ color: 0x7fe8ff, transparent: true, opacity: 0.16, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false });
   const tex = glowTexture();
   const beamGeo = new THREE.CylinderGeometry(0.11, 0.26, 9, 8, 1, true);
   const beamMat = new THREE.MeshBasicMaterial({ color: 0x9ff0ff, transparent: true, opacity: 0.10, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, toneMapped: false });
@@ -51,7 +51,7 @@ export function createTwinShards(scene) {
         halo.position.copy(core.position);
         const sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, color: 0xbffaff, transparent: true, opacity: 0.9, blending: THREE.AdditiveBlending, depthWrite: false }));
         sprite.position.copy(core.position);
-        sprite.scale.setScalar(2.6);
+        sprite.scale.setScalar(1.7);
         const beam = new THREE.Mesh(beamGeo, beamMat);
         beam.position.set(x, y + 4, z);
         for (const m of [core, halo, sprite, beam]) m.userData.baseY = m.position.y;

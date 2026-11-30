@@ -23,7 +23,7 @@ function islandEdge(x, z, side) {
 function leftHeight(x, z, seed) {
   const wx = x - WORLD.ox;
   const base = 11 + fbm2(wx * 0.11, z * 0.09, seed + 11, 3) * 4;
-  let h = Math.round(base);
+  let h = Math.round(base / 2) * 2; // two-block terraces read as mesas, not noise
   // Broad mesa shelves.
   const shelf = fbm2(wx * 0.055 + 8, z * 0.05, seed + 23, 2);
   if (shelf > 0.62) h += 2;
@@ -37,9 +37,9 @@ function leftHeight(x, z, seed) {
 function rightHeight(x, z, seed) {
   const wx = x - WORLD.ox;
   const base = 10 + fbm2(wx * 0.13 + 40, z * 0.1, seed + 71, 3) * 5;
-  let h = Math.round(base);
+  let h = Math.round(base / 2) * 2;
   const ridge = fbm2(wx * 0.3 + 2, z * 0.3, seed + 89, 2);
-  if (ridge > 0.66) h += 3;
+  if (ridge > 0.66) h += 2;
   // Chasms: the mirror of your flat ground is often empty air.
   const chasm = fbm2(wx * 0.2 + 17, z * 0.13 + 5, seed + 101, 3);
   const nearSpawn = Math.abs(z - 32) < 5 && Math.abs(wx - 6) < 6;
@@ -113,31 +113,60 @@ export function generateWorld(world, seed) {
   // Find 8 twin shard pads: your pad on solid ground, its twin mirrored; the last two twins hang
   // over a chasm, so they only become reachable once you bridge that gap from your side.
   const shards = [];
-  const zSlots = [-23, -17, -11, -5, 3, 9, 16, 23];
+  const zSlots = [-23, -17, -11, -4, 2, 11, 17, 23];
   for (let i = 0; i < zSlots.length; i += 1) {
-    const wz = zSlots[i];
-    const z = wz + WORLD.oz;
-    let bestX = -6;
-    let bestScore = -1;
-    for (let x = LEFT_LO + 3; x <= 20; x += 1) {
+    const z = zSlots[i] + WORLD.oz;
+    const candidates = [];
+    for (let x = LEFT_LO + 4; x <= 28; x += 1) {
       const h = heightLeft[z * WORLD.w + x];
-      if (h < SEA + 2 || !isSolid(world.get(x, h, z))) continue;
+      if (h < SEA + 2 || !isSolid(world.get(x - WORLD.ox, h, z - WORLD.oz))) continue;
       const mx = WORLD.w - 1 - x;
       const rh = heightRight[z * WORLD.w + mx];
-      const wantVoid = i >= 6;
-      const wantGround = i < 6;
-      let score = 0;
-      if (wantVoid && rh < 0) score = 3;
-      if (wantGround && rh >= SEA + 1) score = 3 - Math.abs(rh - h) * 0.2;
-      score += 0.4 - Math.abs(mx - 46) * 0.02;
-      if (score > bestScore) { bestScore = score; bestX = x; }
+      const score = i === 5
+        ? x * 0.4
+        : i < 6
+          ? (rh >= SEA ? 2 - Math.abs(rh - h) * 0.15 : 0)
+          : (rh < 0 ? 2 : 0);
+      candidates.push({ x, mx, h, rh, score });
     }
-    const x = bestX;
-    const h = heightLeft[z * WORLD.w + x];
-    const mx = WORLD.w - 1 - x;
-    const rh = heightRight[z * WORLD.w + mx];
-    const ay = h + 1 + 0.62;
-    const by = rh >= SEA ? rh + 1 + 0.62 : h + 1 + 0.62;
+    if (candidates.length === 0) continue;
+    candidates.sort((p, q) => q.score - p.score || Math.abs(p.x - 14) - Math.abs(q.x - 14));
+    const pick = candidates[0];
+    const { x, mx, h } = pick;
+    let rh = pick.rh;
+    let bridgePair = false;
+
+    if (i === 5) {
+      // The showcase pair: a twin chasm right beside the wall, crossed by one mirrored bridge.
+      bridgePair = true;
+      for (let dz = -3; dz <= 3; dz += 1) {
+        for (let dx = -2; dx <= 2; dx += 1) {
+          const zz = z - WORLD.oz + dz;
+          const lx = x - WORLD.ox + dx;
+          const top = Math.max(world.surfaceY(lx, zz), world.surfaceY(-1 - lx, zz));
+          for (let y = SEA; y <= Math.max(top, SEA + 1); y += 1) {
+            world.setRaw(lx, y, zz, AIR);
+            world.setRaw(-1 - lx, y, zz, AIR);
+          }
+        }
+      }
+    }
+
+    if (i >= 6) {
+      // Twin bridge pairs: the Reflection's shard hangs over a real chasm, carved wider than one
+      // column so it reads as a gap you must bridge from your side.
+      const bx = mx - WORLD.ox;
+      for (let dz = -2; dz <= 2; dz += 1) {
+        for (let dx = -1; dx <= 1; dx += 1) {
+          const zz = z - WORLD.oz + dz;
+          const top = world.surfaceY(bx + dx, zz);
+          for (let y = SEA; y <= Math.max(top, SEA + 1); y += 1) world.setRaw(bx + dx, y, zz, AIR);
+        }
+      }
+      rh = -1;
+    }
+    const ay = bridgePair ? h + 2.2 : h + 1 + 0.62;
+    const by = bridgePair ? ay : rh >= SEA ? rh + 1 + 0.62 : ay;
     const ax = x - WORLD.ox + 0.5;
     shards.push({
       ax, ay, az: z - WORLD.oz + 0.5,
