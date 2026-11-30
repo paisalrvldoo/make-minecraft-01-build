@@ -10,6 +10,7 @@ export class WorldRenderer {
     this.group = new THREE.Group();
     scene.add(this.group);
     this.chunks = new Map();
+    // One shared material per mesh kind: the chunk geometries carry all the colour themselves.
     this.litMaterial = new THREE.MeshBasicMaterial({ vertexColors: true, fog: true });
     this.glowMaterial = new THREE.MeshBasicMaterial({ vertexColors: true, fog: true, toneMapped: false });
   }
@@ -34,6 +35,7 @@ export class WorldRenderer {
     }
     const { lit, glow } = buildChunk(this.world, cx, cz);
     const g = new THREE.Group();
+    // An empty bucket still makes a geometry; skip it rather than draw nothing.
     if (lit.attributes.position.count > 0) g.add(new THREE.Mesh(lit, this.litMaterial));
     if (glow.attributes.position.count > 0) g.add(new THREE.Mesh(glow, this.glowMaterial));
     this.group.add(g);
