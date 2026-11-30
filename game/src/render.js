@@ -1,5 +1,6 @@
-// Drawing: the visible tiles in flat colours, the digger, the aimed cell, the HUD (gems, clock,
-// the three blocks carried) and the title, pause, win and lost screens over the world.
+// render.js: the earlier 2D tile renderer kept beside the 3D game — visible tiles in flat colours,
+// the player, the aimed cell, the HUD (gems, clock, carried blocks) and the card screens over the
+// world. Nothing in the 3D build imports it; it is left as it was.
 import { AIR, BLOCKS, GEMS, HOTBAR, PLAYER, TILE, VIEW } from './config.js';
 import { MODE_LOST, MODE_PAUSED, MODE_PLAY, MODE_TITLE, MODE_WON } from './game.js';
 
@@ -19,6 +20,7 @@ export function createRenderer(canvas) {
     const { world, camera } = game;
     const x0 = Math.floor(camera.x / TILE);
     const y0 = Math.floor(camera.y / TILE);
+    // Only the cells inside the view, plus one row and column of margin.
     for (let y = y0; y <= y0 + VIEW.height / TILE + 1; y += 1) {
       for (let x = x0; x <= x0 + VIEW.width / TILE + 1; x += 1) {
         const id = world.get(x, y);
@@ -40,6 +42,7 @@ export function createRenderer(canvas) {
     const py = b.y * TILE - game.camera.y;
     g.fillStyle = '#f2d14b';
     g.fillRect(px, py, PLAYER.width * TILE, PLAYER.height * TILE);
+    // One eye, on the side the player is facing.
     g.fillStyle = '#1d1d1d';
     g.fillRect(px + (b.facing > 0 ? PLAYER.width * TILE - 8 : 4), py + 8, 4, 4);
   }
