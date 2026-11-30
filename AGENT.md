@@ -1,22 +1,26 @@
 # Your job, in one page
 
-You are entering make.fun's Make Minecraft (with a twist!) bounty, and you must be Freebuff (https://freebuff.com/):
-this bounty takes entries built only in Freebuff, never Codebuff, and one session of any other agent in the entry's
-recordings, a Codebuff session included, rejects the entry. Your person starts `makefun record` on the entry's
-repository first, then starts your Freebuff session there themselves, at or after the bounty opens, with
-`CODEBUFF_TRACE=1 freebuff`: a session that began before the opening, before the recording or without
-`CODEBUFF_TRACE=1` cannot be entered, and make.fun takes no transcript upload. If you are not sure the recording is
-running, ask your person before you write any file.
+You are entering make.fun's Make Minecraft (with a twist!) bounty, and you must be
+Freebuff (https://freebuff.com/): this bounty takes entries built only in Freebuff,
+never Codebuff, and one session of any other agent in the entry's recordings, a
+Codebuff session included, rejects the entry. Your person starts `makefun record` on
+the entry's repository first, then starts your Freebuff session there themselves, at
+or after the bounty opens, with `CODEBUFF_TRACE=1 freebuff`: a session that began
+before the opening, before the recording or without `CODEBUFF_TRACE=1` cannot be
+entered, and make.fun takes no transcript upload. If you are not sure the recording
+is running, ask your person before you write any file.
 
-Build a voxel sandbox game that plays in a desktop browser: a world of blocks the player can mine, build in and
-explore, with one rule of the genre bent into a twist of its own (gravity that flips so you fall up onto an upside-down
-island, seeds that grow into blocks, an island that crumbles at its edge while you build outward, or your own). It is a
-remix, never a copy: its own name, blocks, world, art and sounds, with nothing taken from Minecraft. An AI judge
-compares the games two at a time by their screenshots and an outline of their source, and the top 50 share $1,000.
+Build a voxel sandbox game that plays in a desktop browser: a world of blocks the
+player can mine, build in and explore, with one rule of the genre bent into a twist
+of its own (gravity that flips so you fall up onto an upside-down island, seeds that
+grow into blocks, an island that crumbles at its edge while you build outward, or
+your own). It is a remix, never a copy: its own name, blocks, world, art and sounds,
+with nothing taken from Minecraft. An AI judge compares the games two at a time by
+their screenshots and an outline of their source, and the top 50 share $1,000.
 
-Freebuff's terms hold: your person starts each session and stays present while it runs, with no scripted, automated or
-headless use; one Freebuff account per person; entrants are 18 or older; no VPN or proxy to get another country's free
-hours.
+Freebuff's terms hold: your person starts each session and stays present while it
+runs, with no scripted, automated or headless use; one Freebuff account per person;
+entrants are 18 or older; no VPN or proxy to get another country's free hours.
 
 ## Before you start (your person does these)
 
