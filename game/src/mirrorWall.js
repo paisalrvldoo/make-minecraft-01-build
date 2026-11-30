@@ -25,14 +25,18 @@ const fragment = /* glsl */ `
     // Vertical ripples, wobbling slightly across the wall.
     float ripple = sin(y * 120.0 - uTime * 1.1 + sin(vUv.x * 9.0 + uTime * 0.2) * 1.4);
     float bands = smoothstep(0.55, 1.0, ripple) * 0.5;
+    // Slow vertical streaks make the wall read as a standing pane of glass.
+    float seams = pow(abs(sin(vUv.x * 22.0 + sin(y * 3.0 + uTime * 0.12) * 0.6)), 24.0);
+    float scan = smoothstep(0.03, 0.0, abs(fract(y * 0.16 - uTime * 0.02) - 0.5)) * 0.5;
     // A warm horizon glow low down, cooling as it rises.
     vec3 col = mix(uWarm, uCool, smoothstep(0.0, 0.55, y));
     float fres = pow(1.0 - abs(normalize(vView).x), 2.0);
-    float a = 0.10 + bands * 0.16 + fres * 0.24;
+    float a = 0.055 + bands * 0.055 + fres * 0.13;
     // The waterline and a thin bright cap.
-    a += smoothstep(0.05, 0.0, abs(y - 0.10)) * 0.30;
-    a += smoothstep(0.012, 0.0, abs(y - 0.985)) * 0.55;
-    col += uCool * bands * 0.8 + uWarm * (1.0 - y) * 0.35;
+    a += smoothstep(0.04, 0.0, abs(y - 0.06)) * 0.20;
+    a += smoothstep(0.010, 0.0, abs(y - 0.99)) * 0.40;
+    a += seams * 0.05 + scan * 0.04;
+    col += uCool * (bands * 0.35 + seams * 0.45) + uWarm * (1.0 - y) * 0.25;
     gl_FragColor = vec4(col, a);
   }
 `;

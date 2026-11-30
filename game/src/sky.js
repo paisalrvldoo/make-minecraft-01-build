@@ -36,9 +36,9 @@ const fragment = /* glsl */ `
     col = mix(col, uTop, smoothstep(0.55, 0.95, t));
 
     float sun = max(dot(d, normalize(uSunDir)), 0.0);
-    col += uSun * pow(sun, 220.0) * 1.6;
-    col += uSun * pow(sun, 12.0) * 0.30;
-    col += uSun * pow(sun, 3.0) * 0.08;
+    col += uSun * pow(sun, 220.0) * 0.9;
+    col += uSun * pow(sun, 16.0) * 0.20;
+    col += uSun * pow(sun, 3.0) * 0.06;
 
     // Below the horizon falls away into deep dusk haze, so the floating islands read as floating.
     col = mix(vec3(0.065, 0.082, 0.14), col, smoothstep(-0.42, 0.015, d.y));

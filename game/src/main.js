@@ -7,6 +7,7 @@ import { stageShot } from './shots.js';
 import { createHud } from './hud.js';
 import { createTitleScreen } from './titleScreen.js';
 import { createEndScreen } from './endScreen.js';
+import { GlowComposer } from './glow.js';
 
 const canvas = document.getElementById('view');
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance', preserveDrawingBuffer: true });
@@ -19,6 +20,7 @@ renderer.toneMappingExposure = 1.02;
 const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(72, window.innerWidth / window.innerHeight, 0.08, 400);
 const game = new MirrorMason(canvas, renderer, scene, camera);
+const composer = new GlowComposer(renderer, scene, camera);
 
 const hud = createHud(game);
 const title = createTitleScreen(game);
@@ -43,6 +45,7 @@ window.addEventListener('resize', () => {
   camera.aspect = window.innerWidth / window.innerHeight;
   camera.updateProjectionMatrix();
   renderer.setSize(window.innerWidth, window.innerHeight);
+  composer.setSize();
 });
 
 if (shot) {
@@ -52,7 +55,7 @@ if (shot) {
   const settle = () => {
     frames += 1;
     game.update(1 / 60, input);
-    renderer.render(scene, camera);
+    composer.render();
     hud.update();
     if (frames > 4) window.__shotReady = true;
     requestAnimationFrame(settle);
@@ -64,7 +67,7 @@ if (shot) {
     const dt = Math.min(0.05, (now - last) / 1000);
     last = now;
     game.update(dt, input);
-    renderer.render(scene, camera);
+    composer.render();
     hud.update();
     title.update();
     end.update();
