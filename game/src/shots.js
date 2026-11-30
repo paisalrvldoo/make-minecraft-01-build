@@ -2,8 +2,41 @@
 // with the same mirrored edit the player uses, then stands the mason and the Reflection on opposite
 // sides of the wall, so every screenshot is a real frame of the running rules.
 import * as THREE from '../vendor/three.module.min.js';
-import { DUSKROOT, GLASSTONE, MIRRORQUARTZ } from './config.js';
+import { DUSKROOT, GLASSTONE } from './config.js';
 import { MODE_PLAY, MODE_TITLE } from './game.js';
+
+/** A drifting cloud of mirror dust that catches the sunset around the cover's bridge. */
+function shardMotes(scene, centre) {
+  const c = document.createElement('canvas');
+  c.width = c.height = 64;
+  const g = c.getContext('2d');
+  const grad = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+  grad.addColorStop(0, 'rgba(255,255,255,1)');
+  grad.addColorStop(0.22, 'rgba(205,250,255,0.85)');
+  grad.addColorStop(1, 'rgba(130,215,255,0)');
+  g.fillStyle = grad;
+  g.fillRect(0, 0, 64, 64);
+  const count = 150;
+  const pos = new Float32Array(count * 3);
+  for (let i = 0; i < count; i += 1) {
+    pos[i * 3] = centre.x - 4.5 + Math.random() * 9;
+    pos[i * 3 + 1] = centre.y - 2.6 + Math.random() * 6.4;
+    pos[i * 3 + 2] = centre.z - 5.5 + Math.random() * 11;
+  }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  const points = new THREE.Points(geo, new THREE.PointsMaterial({
+    size: 0.17,
+    map: new THREE.CanvasTexture(c),
+    transparent: true,
+    opacity: 0.8,
+    depthWrite: false,
+    blending: THREE.AdditiveBlending,
+    color: 0xd9f8ff,
+  }));
+  scene.add(points);
+  return points;
+}
 
 /** The mason's own body, shown only when a shot frames the world from outside it. */
 function masonFigure(scene, player) {
@@ -37,7 +70,9 @@ function masonFigure(scene, player) {
   return g;
 }
 
-const KIND = (x) => (x % 3 === 0 ? DUSKROOT : x % 5 === 0 ? MIRRORQUARTZ : GLASSTONE);
+// The staged bridges are laid in timber with stone footings, so they read as something the mason
+// built out of the island rather than a ribbon of glowing crystal.
+const KIND = (x) => (x % 4 === 0 ? GLASSTONE : DUSKROOT);
 
 /** Place a deck of blocks with the real mirrored edit, so it lands on both sides at once. */
 function deck(game, y, x0, x1, z0, z1) {
@@ -112,18 +147,31 @@ export function stageShot(name, game, seed) {
     return;
   } else {
     // The cover: a deck laid along the wall, mirrored to the far side, with the Reflection walking it.
-    // The camera stands off the real island and above the deck, looking three-quarters along the
-    // wall, so the framed pane runs away through the frame with both islands and the chasm either
-    // side of it, the mason near the foreground and the Reflection further down the bridge.
+    // Close and three-quarters, the mason and the Reflection face each other across the framed pane
+    // with the twin bridge between them, a loose shard hanging in the air and mirror dust around it.
     deck(game, deckY, -3, -1, 4, 18);
-    const here = { x: -1.5, y: deckY + 1, z: 16.6 };
-    standAt(game, here.x, here.y, here.z, { x: 1.4, z: 3 }, -0.04);
+    const here = { x: -2.2, y: deckY + 1, z: 15.4 };
+    standAt(game, here.x, here.y, here.z, { x: 1.6, z: 12.2 }, -0.03);
     masonFigure(game.scene, game.player);
-    game.reflection.pos.set(0.5, deckY + 1, 12.4);
-    game.reflection.group.rotation.y = Math.PI;
+    // A soft warm lamp behind the camera keeps the mason's back from going to silhouette.
+    const lamp = new THREE.PointLight(0xffc08a, 68, 28, 2);
+    lamp.position.set(-6.5, deckY + 4.4, 20);
+    game.scene.add(lamp);
+    const there = { x: 1.4, z: 12.6 };
+    game.reflection.pos.set(there.x, deckY + 1, there.z);
+    // Turn the Reflection to face the mason, so the two read as a pair across the wall.
+    game.reflection.group.rotation.y = Math.atan2(-(here.x - there.x), -(here.z - there.z));
+
+    // A loose shard hangs over the deck beside the mason, its twin answering on the far side.
+    const pickup = game.meta.shards[5];
+    pickup.ax = -1.2; pickup.ay = deckY + 3; pickup.az = 13.2;
+    pickup.bx = 1.2; pickup.by = deckY + 3; pickup.bz = 13.2;
+    game.twinShards.build(game.meta.shards);
+    shardMotes(game.scene, { x: 0, y: deckY + 3, z: 13 });
+
     game.shotCamera = {
-      pos: new THREE.Vector3(-13.5, deckY + 12.5, 27),
-      target: new THREE.Vector3(0.3, deckY - 3.2, 5.5),
+      pos: new THREE.Vector3(-5.9, deckY + 4.0, 22.7),
+      target: new THREE.Vector3(0.3, deckY - 0.5, 12.0),
     };
     game.slot = 3;
     game.note('Twin shard in reach — hold still for your Reflection', 20);

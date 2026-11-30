@@ -52,7 +52,7 @@ export function createTwinShards(scene) {
         halo.position.copy(core.position);
         const sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, color: 0xbffaff, transparent: true, opacity: 0.32, blending: THREE.AdditiveBlending, depthWrite: false }));
         sprite.position.copy(core.position);
-        sprite.scale.setScalar(1.05);
+        sprite.scale.setScalar(0.8);
         const beam = new THREE.Mesh(beamGeo, beamMat);
         beam.position.set(x, y + 4, z);
         for (const m of [core, halo, sprite, beam]) m.userData.baseY = m.position.y;
