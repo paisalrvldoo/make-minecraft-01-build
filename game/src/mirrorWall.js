@@ -30,13 +30,14 @@ const fragment = /* glsl */ `
     float scan = smoothstep(0.03, 0.0, abs(fract(y * 0.16 - uTime * 0.02) - 0.5)) * 0.5;
     // A warm horizon glow low down, cooling as it rises.
     vec3 col = mix(uWarm, uCool, smoothstep(0.0, 0.55, y));
-    float fres = pow(1.0 - abs(normalize(vView).x), 2.0);
-    float a = 0.055 + bands * 0.055 + fres * 0.13;
-    // The waterline and a thin bright cap.
-    a += smoothstep(0.04, 0.0, abs(y - 0.06)) * 0.20;
-    a += smoothstep(0.010, 0.0, abs(y - 0.99)) * 0.40;
+    // Rim light: the pane catches bright cyan where it is seen edge-on.
+    float fres = pow(1.0 - abs(normalize(vView).x), 1.7);
+    float a = 0.09 + bands * 0.07 + fres * 0.14;
+    // The waterline and a thin cyan cap along the top edge.
+    a += smoothstep(0.035, 0.0, abs(y - 0.05)) * 0.22;
+    a += smoothstep(0.008, 0.0, abs(y - 0.995)) * 0.55;
     a += seams * 0.05 + scan * 0.04;
-    col += uCool * (bands * 0.35 + seams * 0.45) + uWarm * (1.0 - y) * 0.25;
+    col += uCool * (0.12 + bands * 0.3 + seams * 0.45 + fres * 0.55) + uWarm * (1.0 - y) * 0.24;
     gl_FragColor = vec4(col, a);
   }
 `;
@@ -69,11 +70,20 @@ export function createMirrorWall(scene) {
     side: THREE.DoubleSide,
     blending: THREE.AdditiveBlending,
   });
-  const plane = new THREE.Mesh(new THREE.PlaneGeometry(70, 34, 1, 1), material);
+  const planeGeo = new THREE.PlaneGeometry(70, 44, 1, 1);
+  const plane = new THREE.Mesh(planeGeo, material);
   plane.rotation.y = Math.PI / 2;
-  plane.position.set(0, 17, 0);
+  plane.position.set(0, 22, 0);
   plane.renderOrder = 2;
   scene.add(plane);
+
+  // A thin cyan rim traces the pane's outline, so its height reads against the sky.
+  const rim = new THREE.LineSegments(
+    new THREE.EdgesGeometry(planeGeo),
+    new THREE.LineBasicMaterial({ color: 0xc4fcff, transparent: true, opacity: 0.9, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false }),
+  );
+  rim.renderOrder = 4;
+  plane.add(rim);
 
   // Motes drifting up the wall.
   const count = 260;
@@ -101,6 +111,7 @@ export function createMirrorWall(scene) {
 
   return {
     plane,
+    rim,
     motes,
     update(time, dt) {
       uniforms.uTime.value = time;
