@@ -3,14 +3,52 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Pocket Quarry</title>
-<style>
-  html, body { margin: 0; height: 100%; overflow: hidden; background: #11141b; }
-  #game { position: fixed; inset: 0; width: 100%; height: 100%; object-fit: contain; display: block; touch-action: none; }
-</style>
+<title>MIRRORMASON</title>
+<link rel="stylesheet" href="./style.css">
 </head>
-<body>
-<canvas id="game" aria-label="Pocket Quarry: dig through the block ground, place blocks and bring up six gems"></canvas>
+<body data-mode="title">
+<canvas id="view" aria-label="MIRRORMASON: a mirrored voxel world where every block you break or place echoes on the other side"></canvas>
+<script>
+  window.addEventListener('error', function (event) {
+    document.title = 'MIRRORMASON — ' + event.message;
+    document.body.setAttribute('data-error', String(event.message || 'error'));
+  });
+</script>
+
+<div id="hud" aria-hidden="true">
+  <div class="panel objective">
+    <div class="eyebrow">OBJECTIVE</div>
+    <div class="big">Twin shards <span id="shard-count">0</span><span class="dim">/8</span></div>
+    <div class="pips" id="pips"></div>
+    <div class="sub" id="objective-sub">Touch each shard with your Reflection</div>
+  </div>
+
+  <div class="panel clock">
+    <div class="eyebrow">MIRROR SHATTERS IN</div>
+    <div class="big" id="timer">04:20</div>
+    <div class="clockbar"><i id="clockfill"></i></div>
+  </div>
+
+  <div class="panel score">
+    <div class="eyebrow">SCORE</div>
+    <div class="big" id="score">0</div>
+    <div class="sub">shards × time × blocks saved</div>
+  </div>
+
+  <div class="panel danger">
+    <div class="row"><span class="eyebrow">REFLECTION</span><span id="danger-label">SAFE</span></div>
+    <div class="meter"><i id="dangerfill"></i></div>
+    <div class="sub" id="danger-sub">Mirrored ground under your Reflection</div>
+  </div>
+
+  <div id="toast"></div>
+
+  <div class="hotbar" id="hotbar"></div>
+  <div class="hint">WASD move · Space jump · Mouse mine / place · 1–5 blocks · R restart</div>
+</div>
+
+<div id="title-screen"></div>
+<div id="end-screen"></div>
 <script type="module" src="./src/main.js"></script>
 </body>
 </html>
