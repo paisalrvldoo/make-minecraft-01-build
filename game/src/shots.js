@@ -125,18 +125,18 @@ export function stageShot(name, game, seed) {
     // Twin bridge: the same deck of placed blocks spans both halves, so the Reflection can reach
     // its shard only because you laid yours. Both spans, the framed wall between them and the
     // Reflection on its far end are framed from outside, looking down the length of the chasm.
-    deck(game, deckY, -7, -4, 9, 14);
-    const here = { x: -6.2, y: deckY + 1, z: 11.5 };
-    standAt(game, here.x, here.y, here.z, { x: 4.5, z: 11.5 }, -0.04);
+    deck(game, deckY, -8, -1, 9, 14);
+    const here = { x: -7, y: deckY + 1, z: 11.5 };
+    standAt(game, here.x, here.y, here.z, { x: 5.5, z: 11.5 }, -0.04);
     masonFigure(game.scene, game.player);
-    const there = { x: 4.5, z: 11.5 };
+    const there = { x: 5.5, z: 11.5 };
     game.reflection.pos.set(there.x, deckY + 1, there.z);
     game.reflection.group.rotation.y = Math.atan2(-(here.x - there.x), -(here.z - there.z));
     // Raised and three-quarters: your deck in the foreground, the wall across the chasm, the
     // mirrored deck answering it with the Reflection facing you under the low sun.
     game.shotCamera = {
-      pos: new THREE.Vector3(-9.6, deckY + 6.0, 30),
-      target: new THREE.Vector3(0.2, deckY + 0.4, 11.5),
+      pos: new THREE.Vector3(-4.2, deckY + 6.4, 22.5),
+      target: new THREE.Vector3(0.2, deckY - 0.4, 11.5),
     };
     game.shards = 1;
     game.timer = 138;
@@ -152,8 +152,8 @@ export function stageShot(name, game, seed) {
     // The wall came apart behind the card: glowing plates hang where the pane stood.
     game.wall.shatter();
     // The run is over, so the frame is free: hang the camera above the island and let the card read.
-    game.camera.position.set(-17, 24, 21);
-    game.camera.lookAt(0.5, 13.5, 1);
+    game.camera.position.set(-14, 22.5, 17);
+    game.camera.lookAt(0.5, 13.5, 2);
     return;
   } else {
     // The cover: a deck laid along the wall, mirrored to the far side, with the Reflection walking it.

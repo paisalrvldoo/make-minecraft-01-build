@@ -57,13 +57,16 @@ const fragment = /* glsl */ `
 /** The pane's last frame: irregular plates of glass hanging where the wall stood, lit from within. */
 function shatterPieces(scene) {
   const group = new THREE.Group();
-  const palette = [0xa8ecff, 0xbfefff, 0xc7b4ff, 0x8fd8ff, 0xe6fbff];
-  const count = 54;
+  // Saturated bases with a low red channel, so scaling past 1.0 keeps the cyan or violet instead
+  // of pushing every channel to white.
+  const palette = [0x00c8ff, 0x40e0ff, 0x7a3cff, 0x0a9cff, 0x8fd8ff];
+  const count = 60;
   for (let i = 0; i < count; i += 1) {
-    const size = 0.8 + Math.pow(Math.random(), 1.7) * 4.6;
-    const y = 1.4 + Math.random() * 20.6;
-    // Plates thin out toward the edges of the wall, so the break reads as one impact.
-    const z = (Math.random() - 0.5) * (WALL_W - 4) * (0.55 + Math.random() * 0.45);
+    const size = 1.2 + Math.pow(Math.random(), 1.6) * 4.4;
+    const y = 1.8 + Math.random() * 19.4;
+    // Plates thin out toward the edges of the wall, and stop short of the camera so the nearest
+    // ones stay pieces of the pane rather than slabs across the lens.
+    const z = -18 + Math.random() * 26;
     const sides = 3 + (i % 2);
     const pts = [];
     for (let k = 0; k < sides; k += 1) {
@@ -84,25 +87,59 @@ function shatterPieces(scene) {
     geo.setIndex(index);
 
     // Basic, untonemapped colour above 1.0, so the plates feed the bloom pass and glow.
-    const colour = new THREE.Color(palette[i % palette.length]).multiplyScalar(1.5 + Math.random() * 0.9);
+    const colour = new THREE.Color(palette[i % palette.length]).multiplyScalar(2.0 + Math.random() * 0.8);
     const plate = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({
       color: colour,
       side: THREE.DoubleSide,
       transparent: true,
-      opacity: 0.88,
+      opacity: 0.92,
       depthWrite: false,
       toneMapped: false,
+      fog: false,
     }));
     const crack = new THREE.LineSegments(
       new THREE.EdgesGeometry(geo),
-      new THREE.LineBasicMaterial({ color: 0xf4ffff, transparent: true, opacity: 0.95, depthWrite: false, toneMapped: false }),
+      new THREE.LineBasicMaterial({ color: 0xf4ffff, transparent: true, opacity: 0.95, depthWrite: false, toneMapped: false, fog: false }),
     );
     crack.material.color.multiplyScalar(2.6);
     plate.add(crack);
-    plate.position.set((Math.random() - 0.5) * 1.8, y, z);
+    plate.position.set((Math.random() - 0.5) * 1.6, y, z);
     plate.rotation.set((Math.random() - 0.5) * 0.9, Math.PI / 2 + (Math.random() - 0.5) * 0.8, (Math.random() - 0.5) * 0.9);
     group.add(plate);
   }
+
+  // Debris thrown free of the pane, falling toward the near side so the break surrounds the card.
+  for (let i = 0; i < 26; i += 1) {
+    const size = 0.5 + Math.random() * 1.9;
+    const sides = 3 + (i % 2);
+    const pos = new Float32Array(sides * 3);
+    for (let k = 0; k < sides; k += 1) {
+      const ang = (k / sides) * Math.PI * 2 + Math.random() * 0.7;
+      const rad = size * (0.5 + Math.random() * 0.7);
+      pos[k * 3] = Math.cos(ang) * rad;
+      pos[k * 3 + 1] = Math.sin(ang) * rad;
+      pos[k * 3 + 2] = 0;
+    }
+    const index = [];
+    for (let k = 1; k < sides - 1; k += 1) index.push(0, k, k + 1);
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+    geo.setIndex(index);
+    const colour = new THREE.Color(palette[i % palette.length]).multiplyScalar(2.0 + Math.random() * 0.8);
+    const plate = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({
+      color: colour,
+      side: THREE.DoubleSide,
+      transparent: true,
+      opacity: 0.9,
+      depthWrite: false,
+      toneMapped: false,
+      fog: false,
+    }));
+    plate.position.set(-1.5 - Math.random() * 10, 4 + Math.random() * 16, -4 + Math.random() * 17);
+    plate.rotation.set(Math.random() * Math.PI, Math.random() * Math.PI, Math.random() * Math.PI);
+    group.add(plate);
+  }
+
   scene.add(group);
   return group;
 }
