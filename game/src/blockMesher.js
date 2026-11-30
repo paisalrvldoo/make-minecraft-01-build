@@ -4,12 +4,12 @@ import * as THREE from '../vendor/three.module.min.js';
 import { BLOCKS, WORLD, isClear } from './config.js';
 
 const FACES = [
-  { n: [1, 0, 0], shade: 0.82, c: [[1, 0, 0], [1, 1, 0], [1, 1, 1], [1, 0, 1]] },
-  { n: [-1, 0, 0], shade: 0.82, c: [[0, 0, 1], [0, 1, 1], [0, 1, 0], [0, 0, 0]] },
-  { n: [0, 1, 0], shade: 1.0, c: [[0, 1, 0], [0, 1, 1], [1, 1, 1], [1, 1, 0]] },
-  { n: [0, -1, 0], shade: 0.5, c: [[0, 0, 1], [0, 0, 0], [1, 0, 0], [1, 0, 1]] },
-  { n: [0, 0, 1], shade: 0.7, c: [[1, 0, 1], [1, 1, 1], [0, 1, 1], [0, 0, 1]] },
-  { n: [0, 0, -1], shade: 0.7, c: [[0, 0, 0], [0, 1, 0], [1, 1, 0], [1, 0, 0]] },
+  { n: [1, 0, 0], shade: 0.88, tint: [1.06, 1.0, 0.92], c: [[1, 0, 0], [1, 1, 0], [1, 1, 1], [1, 0, 1]] },
+  { n: [-1, 0, 0], shade: 0.8, tint: [0.92, 0.97, 1.06], c: [[0, 0, 1], [0, 1, 1], [0, 1, 0], [0, 0, 0]] },
+  { n: [0, 1, 0], shade: 1.06, tint: [1.08, 1.0, 0.88], c: [[0, 1, 0], [0, 1, 1], [1, 1, 1], [1, 1, 0]] },
+  { n: [0, -1, 0], shade: 0.46, tint: [0.95, 1.0, 1.1], c: [[0, 0, 1], [0, 0, 0], [1, 0, 0], [1, 0, 1]] },
+  { n: [0, 0, 1], shade: 0.74, tint: [1.02, 0.99, 0.96], c: [[1, 0, 1], [1, 1, 1], [0, 1, 1], [0, 0, 1]] },
+  { n: [0, 0, -1], shade: 0.68, tint: [0.96, 0.99, 1.04], c: [[0, 0, 0], [0, 1, 0], [1, 1, 0], [1, 0, 0]] },
 ];
 
 const AO_LEVELS = [0.52, 0.68, 0.84, 1.0];
@@ -73,9 +73,9 @@ class Bucket {
       const ao = AO_LEVELS[cornerAo(world, x, y, z, face, corner)];
       const light = face.shade * ao * tint;
       this.col.push(
-        Math.min(1, base[0] * light),
-        Math.min(1, base[1] * light),
-        Math.min(1, base[2] * light),
+        Math.min(1, base[0] * light * face.tint[0]),
+        Math.min(1, base[1] * light * face.tint[1]),
+        Math.min(1, base[2] * light * face.tint[2]),
       );
     }
     this.idx.push(start, start + 1, start + 2, start, start + 2, start + 3);

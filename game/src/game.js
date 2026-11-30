@@ -95,6 +95,7 @@ export class MirrorMason {
     this.blocksSaved = HOTBAR.reduce((n, k) => n + this.inventory[k], 0);
     this.selection.visible = false;
     this.danger = 0;
+    this.shotHold = false;
     this.reflection.reset(this.player);
     this.twinShards.build(this.meta.shards);
     this.emit('reset', { seed });
@@ -243,8 +244,13 @@ export class MirrorMason {
 
     this.checkDanger();
     if (this.mode === MODE_PLAY) {
-      this.reflection.update(dt, this);
-      this.danger = this.reflection.danger;
+      if (!this.shotHold) {
+        this.reflection.update(dt, this);
+        this.danger = this.reflection.danger;
+      } else {
+        this.reflection.group.position.copy(this.reflection.pos);
+        this.reflection.group.rotation.y = Math.PI * 0.5;
+      }
       this.twinShards.update(this);
       this.updateScore();
     }
