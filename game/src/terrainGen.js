@@ -1,0 +1,151 @@
+// terrainGen.js: builds the floating twin world. Both sides are generated from one seed, but the
+// Reflection's side drops into chasms and lava where your side is solid ground, so a safe walk on
+// one side is a fall on the other.
+import {
+  AIR, GLASSTONE, EMBERSLATE, DUSKROOT, MIRRORQUARTZ, FLUXGLASS, EMBERGLASS,
+  WORLD, isSolid,
+} from './config.js';
+import { fbm2, makeRng } from './random.js';
+
+const LEFT_LO = 2, LEFT_HI = 30;   // block index range on your side of the wall
+const RIGHT_LO = 33, RIGHT_HI = 61; // block index range on the Reflection's side
+const SEA = 5; // nothing below this floats
+
+function islandEdge(x, z, side) {
+  // Soft, noisy shore so the island has a ragged floating silhouette.
+  const ax = side === 0 ? x - LEFT_LO : x - RIGHT_LO;
+  const width = side === 0 ? LEFT_HI - LEFT_LO : RIGHT_HI - RIGHT_LO;
+  const edge = Math.min(ax, width - ax);
+  const zedge = Math.min(z - 3, 60 - z);
+  return Math.min(edge, zedge);
+}
+
+function leftHeight(x, z, seed) {
+  const wx = x - WORLD.ox;
+  const base = 15 + fbm2(wx * 0.11, z * 0.09, seed + 11, 3) * 7;
+  let h = Math.round(base);
+  // Broad mesa shelves.
+  const shelf = fbm2(wx * 0.055 + 8, z * 0.05, seed + 23, 2);
+  if (shelf > 0.6) h += 3;
+  // A few pits in the shelf (void, not a floor): something to jump.
+  const pit = fbm2(wx * 0.33 + 3, z * 0.33 + 9, seed + 41, 2);
+  const nearSpawn = Math.abs(z - 32) < 6 && Math.abs(wx + 6) < 7;
+  if (pit > 0.7 && !nearSpawn) h = -1;
+  return h;
+}
+
+function rightHeight(x, z, seed) {
+  const wx = x - WORLD.ox;
+  const base = 13 + fbm2(wx * 0.13 + 40, z * 0.1, seed + 71, 3) * 9;
+  let h = Math.round(base);
+  const ridge = fbm2(wx * 0.3 + 2, z * 0.3, seed + 89, 2);
+  if (ridge > 0.64) h += 4;
+  // Chasms: the mirror of your flat ground is often empty air.
+  const chasm = fbm2(wx * 0.2 + 17, z * 0.13 + 5, seed + 101, 3);
+  const nearSpawn = Math.abs(z - 32) < 5 && Math.abs(wx - 6) < 6;
+  if (chasm < 0.39 && !nearSpawn) h = -1;
+  return h;
+}
+
+function fillColumn(world, x, z, h, style, rng) {
+  if (h < SEA) return;
+  const depth = 3 + Math.floor(rng() * 4);
+  const bottom = Math.max(SEA, h - depth);
+  for (let y = bottom; y <= h; y += 1) {
+    let kind = y < h - 2 ? EMBERSLATE : GLASSTONE;
+    if (y === h) {
+      // Surface: pale glasstone with occasional veins, warm slate on the Reflection side.
+      kind = GLASSTONE;
+      const v = rng();
+      if (style === 'right' && v < 0.3) kind = EMBERSLATE;
+      if (v > 0.9) kind = MIRRORQUARTZ;
+      if (v > 0.86 && v <= 0.9) kind = FLUXGLASS;
+    }
+    world.setRaw(x, y, z, kind);
+  }
+}
+
+function addSpire(world, x, z, top, rng) {
+  const height = 2 + Math.floor(rng() * 3);
+  for (let i = 1; i <= height && top + i < WORLD.h; i += 1) world.setRaw(x, top + i, z, DUSKROOT);
+  world.setRaw(x, top + height + 1, z, MIRRORQUARTZ);
+}
+
+export function generateWorld(world, seed) {
+  world.clear();
+  const rng = makeRng(seed * 2654435761 + 7);
+  const heightLeft = new Int16Array(WORLD.w * WORLD.d);
+  const heightRight = new Int16Array(WORLD.w * WORLD.d);
+
+  for (let z = 0; z < WORLD.d; z += 1) {
+    for (let x = LEFT_LO; x <= LEFT_HI; x += 1) {
+      const edge = islandEdge(x, z, 0);
+      let h = leftHeight(x, z, seed);
+      if (edge < 3) h = -1;
+      heightLeft[z * WORLD.w + x] = h;
+      fillColumn(world, x, z, h, 'left', rng);
+    }
+    for (let x = RIGHT_LO; x <= RIGHT_HI; x += 1) {
+      const edge = islandEdge(x, z, 1);
+      let h = rightHeight(x, z, seed);
+      if (edge < 3) h = -1;
+      heightRight[z * WORLD.w + x] = h;
+      fillColumn(world, x, z, h, 'right', rng);
+      // Lava pools sit in the low basins of the Reflection side.
+      if (h >= SEA && h <= 9) {
+        for (let y = SEA - 1; y <= h; y += 1) world.setRaw(x, y, z, EMBERGLASS);
+      }
+      // Quartz crystals catch the light on high ground.
+      if (h > 19 && rng() < 0.05) world.setRaw(x, h + 1, z, MIRRORQUARTZ);
+    }
+  }
+
+  // Duskroot spires with a glow at their tip, on both sides.
+  for (let i = 0; i < 22; i += 1) {
+    const x = LEFT_LO + 2 + Math.floor(rng() * (LEFT_HI - LEFT_LO - 4));
+    const z = 6 + Math.floor(rng() * 52);
+    const h = heightLeft[z * WORLD.w + x];
+    if (h > SEA + 2) addSpire(world, x, z, h, rng);
+  }
+
+  // Find 8 twin shard pads: your pad on solid ground, its twin mirrored; the last two twins hang
+  // over a chasm, so they only become reachable once you bridge that gap from your side.
+  const shards = [];
+  const zSlots = [-23, -17, -11, -5, 3, 9, 16, 23];
+  for (let i = 0; i < zSlots.length; i += 1) {
+    const wz = zSlots[i];
+    const z = wz + WORLD.oz;
+    let bestX = -6;
+    let bestScore = -1;
+    for (let x = LEFT_LO + 3; x <= 20; x += 1) {
+      const h = heightLeft[z * WORLD.w + x];
+      if (h < SEA + 2 || !isSolid(world.get(x, h, z))) continue;
+      const mx = WORLD.w - 1 - x;
+      const rh = heightRight[z * WORLD.w + mx];
+      const wantVoid = i >= 6;
+      const wantGround = i < 6;
+      let score = 0;
+      if (wantVoid && rh < 0) score = 3;
+      if (wantGround && rh >= SEA + 1) score = 3 - Math.abs(rh - h) * 0.2;
+      score += 0.4 - Math.abs(mx - 46) * 0.02;
+      if (score > bestScore) { bestScore = score; bestX = x; }
+    }
+    const x = bestX;
+    const h = heightLeft[z * WORLD.w + x];
+    const mx = WORLD.w - 1 - x;
+    const rh = heightRight[z * WORLD.w + mx];
+    const ay = h + 1 + 0.62;
+    const by = rh >= SEA ? rh + 1 + 0.62 : h + 1 + 0.62;
+    shards.push({
+      ax: x + 0.5, ay, az: z + 0.5,
+      bx: mx + 0.5, by, bz: z + 0.5,
+      got: false, glow: 0,
+    });
+  }
+
+  return {
+    shards,
+    spawn: { x: -6.5, y: (heightLeft[32 * WORLD.w + 26] < 0 ? 20 : heightLeft[32 * WORLD.w + 26] + 2), z: 32.5 },
+    heights: { left: heightLeft, right: heightRight },
+  };
+}
