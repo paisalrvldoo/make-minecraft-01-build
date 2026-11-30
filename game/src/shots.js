@@ -58,7 +58,9 @@ export function stageShot(name, game, seed) {
     // Twin bridge: the same deck of placed blocks spans both halves, so the Reflection can reach
     // its shard only because you laid yours. Stand on your deck and look through the wall at it.
     deck(game, deckY, -7, -4, 9, 14);
-    standAt(game, -6.5, deckY + 1, 13.8, { x: 5, z: 9.2 }, -0.12);
+    // Stand at the near end of your span and look straight down it: your deck runs out over the
+    // chasm, the wall glows in the gap, and the mirrored deck with the Reflection answers it.
+    standAt(game, -7, deckY + 1, 11.5, { x: 6, z: 11.5 }, -0.2);
     game.reflection.pos.set(4.5, deckY + 1, 11.5);
     game.reflection.group.rotation.y = -Math.PI / 2;
     game.shards = 1;
