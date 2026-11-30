@@ -54,6 +54,59 @@ const fragment = /* glsl */ `
   }
 `;
 
+/** The pane's last frame: irregular plates of glass hanging where the wall stood, lit from within. */
+function shatterPieces(scene) {
+  const group = new THREE.Group();
+  const palette = [0xa8ecff, 0xbfefff, 0xc7b4ff, 0x8fd8ff, 0xe6fbff];
+  const count = 54;
+  for (let i = 0; i < count; i += 1) {
+    const size = 0.8 + Math.pow(Math.random(), 1.7) * 4.6;
+    const y = 1.4 + Math.random() * 20.6;
+    // Plates thin out toward the edges of the wall, so the break reads as one impact.
+    const z = (Math.random() - 0.5) * (WALL_W - 4) * (0.55 + Math.random() * 0.45);
+    const sides = 3 + (i % 2);
+    const pts = [];
+    for (let k = 0; k < sides; k += 1) {
+      const ang = (k / sides) * Math.PI * 2 + Math.random() * 0.6;
+      const rad = size * (0.5 + Math.random() * 0.7);
+      pts.push([Math.cos(ang) * rad, Math.sin(ang) * rad]);
+    }
+    const pos = new Float32Array(sides * 3);
+    for (let k = 0; k < sides; k += 1) {
+      pos[k * 3] = pts[k][0];
+      pos[k * 3 + 1] = pts[k][1];
+      pos[k * 3 + 2] = 0;
+    }
+    const index = [];
+    for (let k = 1; k < sides - 1; k += 1) index.push(0, k, k + 1);
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+    geo.setIndex(index);
+
+    // Basic, untonemapped colour above 1.0, so the plates feed the bloom pass and glow.
+    const colour = new THREE.Color(palette[i % palette.length]).multiplyScalar(1.5 + Math.random() * 0.9);
+    const plate = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({
+      color: colour,
+      side: THREE.DoubleSide,
+      transparent: true,
+      opacity: 0.88,
+      depthWrite: false,
+      toneMapped: false,
+    }));
+    const crack = new THREE.LineSegments(
+      new THREE.EdgesGeometry(geo),
+      new THREE.LineBasicMaterial({ color: 0xf4ffff, transparent: true, opacity: 0.95, depthWrite: false, toneMapped: false }),
+    );
+    crack.material.color.multiplyScalar(2.6);
+    plate.add(crack);
+    plate.position.set((Math.random() - 0.5) * 1.8, y, z);
+    plate.rotation.set((Math.random() - 0.5) * 0.9, Math.PI / 2 + (Math.random() - 0.5) * 0.8, (Math.random() - 0.5) * 0.9);
+    group.add(plate);
+  }
+  scene.add(group);
+  return group;
+}
+
 function moteTexture() {
   const c = document.createElement('canvas');
   c.width = c.height = 64;
@@ -133,10 +186,19 @@ export function createMirrorWall(scene) {
   motes.renderOrder = 3;
   scene.add(motes);
 
+  let broken = null;
   return {
     plane,
     rim,
     motes,
+    /** Replace the intact pane with the glowing pieces it ended as. */
+    shatter() {
+      if (broken) return broken;
+      plane.visible = false;
+      motes.visible = false;
+      broken = shatterPieces(scene);
+      return broken;
+    },
     update(time, dt) {
       uniforms.uTime.value = time;
       const p = g.attributes.position;
