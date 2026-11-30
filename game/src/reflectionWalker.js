@@ -13,6 +13,7 @@ export class ReflectionWalker {
   constructor(scene, world) {
     this.world = world;
     this.group = new THREE.Group();
+    // Glassy, self-lit skin so the Reflection reads as a ghost against the far island.
     const skin = new THREE.MeshStandardMaterial({
       color: 0xd8f6ff,
       emissive: 0x3fb8e8,
@@ -41,6 +42,7 @@ export class ReflectionWalker {
     this.legR.position.set(0.15, 0.42, 0);
     this.group.add(this.torso, this.head, halo, this.armL, this.armR, this.legL, this.legR);
 
+    // A flat ghost plane that is turned to face the camera, so the body still reads through glass.
     this.mirrorSkin = new THREE.Mesh(
       new THREE.PlaneGeometry(0.78, 1.9),
       new THREE.MeshBasicMaterial({ color: 0x9fefff, transparent: true, opacity: 0.12, side: THREE.DoubleSide, depthWrite: false }),
@@ -92,6 +94,7 @@ export class ReflectionWalker {
 
   update(dt, game) {
     const p = game.player.pos;
+    // Keep four seconds of your path, only as often as the lag needs it.
     this.history.push({ t: game.time, x: p.x, z: p.z });
     while (this.history.length > 2 && this.history[0].t < game.time - 4) this.history.shift();
 
@@ -113,6 +116,7 @@ export class ReflectionWalker {
       this.moving = true;
     } else this.moving = false;
 
+    // Follow the far side's real surface up steps, and drop when there is nothing underneath.
     const ground = this.sampleGround(this.pos.x, this.pos.z);
     const feet = ground.void ? -99 : ground.y + 1;
     if (feet > this.pos.y - 2.2) {
