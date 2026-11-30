@@ -41,6 +41,7 @@ export class VoxelWorld {
     return true;
   }
 
+  /** Flag the 16x16 chunk holding a column for the renderer's next rebuild. */
   markDirty(x, z) {
     this.dirty.add(`${Math.floor((x + WORLD.ox) / 16)},${Math.floor((z + WORLD.oz) / 16)}`);
   }
