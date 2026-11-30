@@ -2,6 +2,7 @@
 export function makeRng(seed) {
   let s = (seed >>> 0) || 1;
   return function rng() {
+    // xorshift32: cheap, deterministic and good enough for terrain decisions.
     s ^= s << 13; s >>>= 0;
     s ^= s >>> 17;
     s ^= s << 5; s >>>= 0;
@@ -15,7 +16,7 @@ function hash2(x, z, seed) {
   return ((h ^ (h >>> 16)) >>> 0) / 4294967296;
 }
 
-/** Smooth value noise in [0, 1]. */
+/** Smooth value noise in [0, 1]: four hashed corners blended with a smoothstep. */
 export function noise2(x, z, seed) {
   const xi = Math.floor(x), zi = Math.floor(z);
   const xf = x - xi, zf = z - zi;
@@ -25,7 +26,7 @@ export function noise2(x, z, seed) {
   return (a * (1 - u) + b * u) * (1 - v) + (c * (1 - u) + d * u) * v;
 }
 
-/** A few octaves of value noise, in [0, 1]. */
+/** A few octaves of value noise, in [0, 1], each half the strength and twice the frequency. */
 export function fbm2(x, z, seed, octaves = 3) {
   let sum = 0, amp = 1, norm = 0, fx = x, fz = z;
   for (let i = 0; i < octaves; i += 1) {
