@@ -62,6 +62,7 @@ export class Player {
     const len = Math.hypot(wx, wz);
     if (len > 0.001) { wx = (wx / len) * speed; wz = (wz / len) * speed; } else { wx = 0; wz = 0; }
 
+    // Ground starts and stops much more sharply than air, so jumps keep their momentum.
     const accel = this.onGround ? 18 : 6;
     this.vel.x += (wx - this.vel.x) * Math.min(1, accel * dt);
     this.vel.z += (wz - this.vel.z) * Math.min(1, accel * dt);
@@ -90,6 +91,7 @@ export class Player {
   }
 
   step(dt, world) {
+    // Move and resolve one axis at a time: x, then z, then y.
     this.pos.x += this.vel.x * dt;
     if (bodyCollides(world, this.pos.x, this.pos.y, this.pos.z)) {
       this.pos.x -= this.vel.x * dt; this.vel.x = 0;
