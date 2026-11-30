@@ -41,6 +41,14 @@ function blockTint(kind, x, y, z) {
   return 0.9 + (h - Math.floor(h)) * 0.2;
 }
 
+/** The colour of one face of a kind: grass on top, its own material on the sides. */
+function faceColor(kind, ny) {
+  const block = BLOCKS[kind];
+  if (ny === 1 && block.top) return block.top;
+  if (ny === -1 && block.under) return block.under;
+  return block.side || block.color;
+}
+
 function solidAt(world, x, y, z) {
   return !isClear(world.get(x, y, z));
 }
@@ -69,7 +77,7 @@ class Bucket {
     this.pos = []; this.nor = []; this.col = []; this.idx = [];
   }
   quad(world, kind, x, y, z, face) {
-    const base = rgb(BLOCKS[kind].color);
+    const base = rgb(faceColor(kind, face.n[1]));
     const tint = blockTint(kind, x, y, z);
     const side = x < 0 ? AMBER_SIDE : VIOLET_SIDE;
     const start = this.pos.length / 3;
