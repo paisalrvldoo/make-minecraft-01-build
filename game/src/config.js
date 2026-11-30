@@ -42,13 +42,14 @@ export const BLOCKS = [
 
 export const HOTBAR = [GLASSTONE, EMBERSLATE, DUSKROOT, MIRRORQUARTZ, FLUXGLASS];
 
-// A warm, bright palette used by the sky, fog, HUD and glow.
+// The sunset palette: indigo overhead, rose through the mid sky, amber at the horizon, with a
+// dusty violet haze so the far island reads as distance rather than a whiteout.
 export const PALETTE = {
-  skyTop: '#2b62a8',
-  skyMid: '#84c9e4',
-  skyLow: '#ffd39a',
-  sun: '#fff0be',
-  fog: '#f6d3a6',
+  skyTop: '#1c1a44',
+  skyMid: '#7c477b',
+  skyLow: '#ff9a52',
+  sun: '#ffd7a2',
+  fog: '#6f4d68',
   mirror: '#a8f7ff',
   ink: '#20182b',
   ember: '#ff8a3c',
