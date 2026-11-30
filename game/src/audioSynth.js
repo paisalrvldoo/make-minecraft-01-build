@@ -1,6 +1,6 @@
-// audioSynth.js: every sound in MIRRORMASON is made here with the Web Audio API — crystal chimes
-// for a twin sync, a dull glass crunch for a break, a warm thump for a place, and a low shimmering
-// drone under it all. No audio files, no samples.
+// audioSynth.js: every sound in MIRRORMASON is synthesised here with the Web Audio API — crystal
+// chimes for a twin sync, a dull glass crunch for a break, a warm thump for a place, and a low
+// shimmering drone under it all. There are no audio files and no samples.
 export function createAudio() {
   let ctx = null;
   let master = null;
@@ -18,6 +18,7 @@ export function createAudio() {
     return ctx;
   }
 
+  /** One short oscillator note, with an optional exponential pitch slide and a delayed start. */
   function tone(freq, dur, type = 'sine', gain = 0.16, slide = 0, delay = 0) {
     if (!ensure() || muted) return;
     const t0 = ctx.currentTime + delay;
@@ -34,6 +35,7 @@ export function createAudio() {
     osc.stop(t0 + dur + 0.05);
   }
 
+  /** A decaying burst of white noise through a biquad, for crunches and shatters. */
   function noise(dur, gain = 0.14, filterFreq = 1800, type = 'bandpass') {
     if (!ensure() || muted) return;
     const t0 = ctx.currentTime;
@@ -53,6 +55,7 @@ export function createAudio() {
     src.start(t0);
   }
 
+  /** Four detuned triangles through a slow-swept lowpass: the bed the other sounds sit on. */
   function startAmbience() {
     if (!ensure() || drone) return;
     const t0 = ctx.currentTime;
