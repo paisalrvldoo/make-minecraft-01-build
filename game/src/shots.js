@@ -80,9 +80,10 @@ export function stageShot(name, game, seed) {
     return;
   } else {
     // The cover: a deck laid along the wall, mirrored to the far side, with the Reflection walking it.
+    // Stand back at the deck's near end so both walkways lead into the glowing pane side by side.
     deck(game, deckY, -2, -1, 4, 18);
-    standAt(game, -1.5, deckY + 1, 17, { x: 1.4, z: 5.5 }, -0.04);
-    game.reflection.pos.set(0.5, deckY + 1, 8.5);
+    standAt(game, -1.5, deckY + 1, 17.4, { x: 0.9, z: 4.5 }, -0.09);
+    game.reflection.pos.set(0.5, deckY + 1, 10.5);
     game.reflection.group.rotation.y = Math.PI;
     game.slot = 3;
     game.note('Twin shard in reach — hold still for your Reflection', 20);
