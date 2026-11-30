@@ -61,6 +61,7 @@ export class MirrorMason {
     this.slot = 0;
     this.inventory = {};
     this.blocksSaved = 0;
+    this.shotHold = false;
     this.reset(7);
     this.setMode(MODE_TITLE);
   }
@@ -83,6 +84,7 @@ export class MirrorMason {
     this.time = 0;
     this.timer = RULES.timeLimit;
     this.shards = 0;
+    this.totalShards = RULES.shardPairs;
     this.score = 0;
     this.failReason = '';
     this.message = '';
@@ -93,6 +95,8 @@ export class MirrorMason {
     this.inventory = {};
     for (const k of HOTBAR) this.inventory[k] = RULES.blocksPerKind;
     this.blocksSaved = HOTBAR.reduce((n, k) => n + this.inventory[k], 0);
+    // A fresh run has no target yet: the previous run's hit would point at blocks that are gone.
+    this.hit = null;
     this.selection.visible = false;
     this.danger = 0;
     this.shotHold = false;
@@ -147,6 +151,7 @@ export class MirrorMason {
     const p = this.player.pos;
     if (Math.abs(p.x - (x + 0.5)) < 0.9 && Math.abs(p.z - (z + 0.5)) < 0.9 && y + 1 > p.y && y < p.y + 1.78) return false;
     if (this.reflection && this.reflection.blocksBody(x, y, z)) return false;
+
     if (!this.world.setMirrored(x, y, z, kind)) return false;
     this.inventory[kind] -= 1;
     this.blocksSaved = Math.max(0, this.blocksSaved - 1);
