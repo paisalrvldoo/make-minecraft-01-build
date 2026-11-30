@@ -3,14 +3,20 @@
 import * as THREE from '../vendor/three.module.min.js';
 import { BLOCKS, WORLD, isClear } from './config.js';
 
+// Side faces sit well below the tops so blocks read as cubes instead of flat cells.
 const FACES = [
-  { n: [1, 0, 0], shade: 0.88, tint: [1.06, 1.0, 0.92], c: [[1, 0, 0], [1, 1, 0], [1, 1, 1], [1, 0, 1]] },
-  { n: [-1, 0, 0], shade: 0.8, tint: [0.92, 0.97, 1.06], c: [[0, 0, 1], [0, 1, 1], [0, 1, 0], [0, 0, 0]] },
-  { n: [0, 1, 0], shade: 1.06, tint: [1.08, 1.0, 0.88], c: [[0, 1, 0], [0, 1, 1], [1, 1, 1], [1, 1, 0]] },
-  { n: [0, -1, 0], shade: 0.46, tint: [0.95, 1.0, 1.1], c: [[0, 0, 1], [0, 0, 0], [1, 0, 0], [1, 0, 1]] },
-  { n: [0, 0, 1], shade: 0.74, tint: [1.02, 0.99, 0.96], c: [[1, 0, 1], [1, 1, 1], [0, 1, 1], [0, 0, 1]] },
-  { n: [0, 0, -1], shade: 0.68, tint: [0.96, 0.99, 1.04], c: [[0, 0, 0], [0, 1, 0], [1, 1, 0], [1, 0, 0]] },
+  { n: [1, 0, 0], shade: 0.64, tint: [1.06, 1.0, 0.93], c: [[1, 0, 0], [1, 1, 0], [1, 1, 1], [1, 0, 1]] },
+  { n: [-1, 0, 0], shade: 0.58, tint: [0.93, 0.98, 1.06], c: [[0, 0, 1], [0, 1, 1], [0, 1, 0], [0, 0, 0]] },
+  { n: [0, 1, 0], shade: 1.14, tint: [1.07, 1.0, 0.9], c: [[0, 1, 0], [0, 1, 1], [1, 1, 1], [1, 1, 0]] },
+  { n: [0, -1, 0], shade: 0.34, tint: [0.95, 1.0, 1.08], c: [[0, 0, 1], [0, 0, 0], [1, 0, 0], [1, 0, 1]] },
+  { n: [0, 0, 1], shade: 0.55, tint: [1.03, 0.99, 0.95], c: [[1, 0, 1], [1, 1, 1], [0, 1, 1], [0, 0, 1]] },
+  { n: [0, 0, -1], shade: 0.48, tint: [0.96, 0.99, 1.05], c: [[0, 0, 0], [0, 1, 0], [1, 1, 0], [1, 0, 0]] },
 ];
+
+// The two halves of the world are lit differently on purpose: sunset amber on your side, cold
+// blue-violet on the Reflection's side, so a glance across the wall reads which half you are on.
+const AMBER_SIDE = [1.2, 0.95, 0.73];
+const VIOLET_SIDE = [0.74, 0.79, 1.26];
 
 const AO_LEVELS = [0.52, 0.68, 0.84, 1.0];
 const rgbCache = new Map();
@@ -65,6 +71,7 @@ class Bucket {
   quad(world, kind, x, y, z, face) {
     const base = rgb(BLOCKS[kind].color);
     const tint = blockTint(kind, x, y, z);
+    const side = x < 0 ? AMBER_SIDE : VIOLET_SIDE;
     const start = this.pos.length / 3;
     for (let i = 0; i < 4; i += 1) {
       const corner = face.c[i];
@@ -73,9 +80,9 @@ class Bucket {
       const ao = AO_LEVELS[cornerAo(world, x, y, z, face, corner)];
       const light = face.shade * ao * tint;
       this.col.push(
-        Math.min(1, base[0] * light * face.tint[0]),
-        Math.min(1, base[1] * light * face.tint[1]),
-        Math.min(1, base[2] * light * face.tint[2]),
+        Math.min(1, base[0] * light * face.tint[0] * side[0]),
+        Math.min(1, base[1] * light * face.tint[1] * side[1]),
+        Math.min(1, base[2] * light * face.tint[2] * side[2]),
       );
     }
     this.idx.push(start, start + 1, start + 2, start, start + 2, start + 3);
