@@ -2,6 +2,7 @@
 // danger meter and a hotbar whose icons are drawn block by block on small canvases.
 import { BLOCKS, HOTBAR } from './config.js';
 
+/** Scale a hex colour by `f`, clamped, for the lit and shaded faces of a drawn icon. */
 function shade(hex, f) {
   const n = parseInt(hex.slice(1), 16);
   const r = Math.min(255, Math.round(((n >> 16) & 255) * f));
@@ -10,6 +11,7 @@ function shade(hex, f) {
   return `rgb(${r},${g},${b})`;
 }
 
+/** Paint one isometric block icon: top face bright, left dark, right darkest. */
 function drawIcon(canvas, hex) {
   const c = canvas.getContext('2d');
   const s = canvas.width;
@@ -37,6 +39,7 @@ function drawIcon(canvas, hex) {
   c.stroke();
 }
 
+/** The clock's mm:ss, counting a partial second as still remaining. */
 function fmt(seconds) {
   const s = Math.max(0, Math.ceil(seconds));
   return `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
@@ -90,6 +93,7 @@ export function createHud(game) {
       clockFill.style.width = `${frac * 100}%`;
       clockPanel.classList.toggle('warning', game.timer < 45);
 
+      // Ease the displayed score toward the real one so a claim reads as a roll-up.
       shownScore += (game.score - shownScore) * 0.18;
       if (Math.abs(game.score - shownScore) < 1) shownScore = game.score;
       scoreEl.textContent = Math.round(shownScore).toLocaleString('en-US');
