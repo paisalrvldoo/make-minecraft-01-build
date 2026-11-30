@@ -249,7 +249,6 @@ export class MirrorMason {
         this.danger = this.reflection.danger;
       } else {
         this.reflection.group.position.copy(this.reflection.pos);
-        this.reflection.group.rotation.y = Math.PI * 0.5;
       }
       this.twinShards.update(this);
       this.updateScore();
