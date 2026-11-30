@@ -25,7 +25,7 @@ export function createEndScreen(game) {
           <div class="end-stat"><b>${game.blocksSaved}</b><span>BLOCKS SAVED</span></div>
           <div class="end-stat"><b>${game.score.toLocaleString('en-US')}</b><span>SCORE</span></div>
         </div>
-        <div class="end-cta">PRESS R OR CLICK TO MASON AGAIN</div>
+        <div class="end-cta">PRESS R TO RESTART</div>
       </div>`;
   }
 
