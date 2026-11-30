@@ -9,6 +9,7 @@
 <body data-mode="title">
 <canvas id="view" aria-label="MIRRORMASON: a mirrored voxel world where every block you break or place echoes on the other side"></canvas>
 <script>
+  // Surface a boot failure in the title bar and on the body, so a blank canvas is never silent.
   window.addEventListener('error', function (event) {
     document.title = 'MIRRORMASON — ' + event.message;
     document.body.setAttribute('data-error', String(event.message || 'error'));
@@ -47,6 +48,7 @@
   <div class="hint">WASD move · Space jump · Mouse mine / place · 1–5 blocks · R restart</div>
 </div>
 
+<!-- Both cards are empty here: titleScreen.js and endScreen.js fill them on boot. -->
 <div id="title-screen"></div>
 <div id="end-screen"></div>
 <script type="module" src="./src/main.js"></script>
