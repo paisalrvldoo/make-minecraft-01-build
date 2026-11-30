@@ -2,6 +2,7 @@
 // real game behind it, slowly orbiting the world so the wall and the twin islands fill the frame.
 export function createTitleScreen(game) {
   const el = document.getElementById('title-screen');
+  // The card is static: the game keeps running behind it, so the update hook is only a placeholder.
   el.innerHTML = `
     <div class="title-wrap">
       <h1 class="title-mark">MIRRORMASON</h1>
