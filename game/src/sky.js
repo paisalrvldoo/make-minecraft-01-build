@@ -35,11 +35,21 @@ const fragment = /* glsl */ `
     vec3 col = mix(uMid, uTop, smoothstep(0.02, 0.58, d.y));
     col = mix(uLow, col, smoothstep(-0.06, 0.22, d.y));
 
-    float sun = max(dot(d, normalize(uSunDir)), 0.0);
+    vec3 sdir = normalize(uSunDir);
+    float sun = max(dot(d, sdir), 0.0);
     // The disc is kept just under clipping so it stays a sun and not a white hole.
-    col += uSun * pow(sun, 420.0) * 0.62;
-    col += uSun * pow(sun, 9.0) * 0.15;
-    col += uSun * pow(sun, 2.0) * 0.09;
+    col += uSun * pow(sun, 900.0) * 0.95;
+    col += uSun * pow(sun, 60.0) * 0.30;
+    col += uSun * pow(sun, 9.0) * 0.16;
+    col += uSun * pow(sun, 2.0) * 0.10;
+
+    // Warm rays fanning out of the low sun, dim enough to stay sky rather than stripes.
+    vec3 tangent = normalize(cross(sdir, vec3(0.0, 1.0, 0.0)));
+    vec3 binorm = cross(sdir, tangent);
+    float around = atan(dot(d, binorm), dot(d, tangent));
+    float spokes = pow(max(0.0, sin(around * 15.0 + 1.1) * 0.5 + 0.5), 7.0);
+    float fan = spokes * smoothstep(0.42, 0.99, sun) * smoothstep(0.30, 0.9, sun);
+    col += uSun * fan * 0.28;
 
     // Below the horizon falls away into deep dusk haze, so the floating islands read as floating.
     col = mix(vec3(0.045, 0.043, 0.09), col, smoothstep(-0.5, 0.0, d.y));
@@ -58,8 +68,8 @@ export function createSky(scene) {
     uMid: { value: new THREE.Color(PALETTE.skyMid) },
     uLow: { value: new THREE.Color(PALETTE.skyLow) },
     uSun: { value: new THREE.Color(PALETTE.sun) },
-    // The sun sits low down the wall, so looking along the mirror runs into the sunset.
-    uSunDir: { value: new THREE.Vector3(0.20, 0.13, -0.97).normalize() },
+    // The sun sits low beyond the mirror wall, so the cover's camera looks into it across the pane.
+    uSunDir: { value: new THREE.Vector3(0.70, 0.09, -0.71).normalize() },
     uTime: { value: 0 },
   };
   const material = new THREE.ShaderMaterial({
@@ -92,7 +102,7 @@ export function createSky(scene) {
  *  The key comes from the real island's sunset, the fill is the reflected side's blue-violet. */
 export function addWorldLights(scene) {
   const key = new THREE.DirectionalLight(0xffa259, 1.6);
-  key.position.set(-26, 20, -46);
+  key.position.set(22, 17, -42);
   scene.add(key);
   const fill = new THREE.HemisphereLight(0x6a63ff, 0xff8a45, 0.58);
   scene.add(fill);

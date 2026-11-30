@@ -55,12 +55,12 @@ function fillColumn(world, xi, zi, h, style, rng) {
   for (let y = bottom; y <= h; y += 1) {
     let kind = y < h - 2 ? EMBERSLATE : GLASSTONE;
     if (y === h) {
-      // Surface: pale glasstone with occasional veins, warm slate on the Reflection side.
+      // Surface: grass over dirt, warm slate on the Reflection side, and a rare teal seam. Crystal
+      // is left to the spires and high ground, so the island reads as ground, not coloured tiles.
       kind = GLASSTONE;
       const v = rng();
       if (style === 'right' && v < 0.3) kind = EMBERSLATE;
-      if (v > 0.9) kind = MIRRORQUARTZ;
-      if (v > 0.86 && v <= 0.9) kind = FLUXGLASS;
+      if (v > 0.97) kind = FLUXGLASS;
     }
     world.setRaw(x, y, z, kind);
   }
