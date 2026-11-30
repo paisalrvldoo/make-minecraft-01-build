@@ -13,10 +13,10 @@ const FACES = [
   { n: [0, 0, -1], shade: 0.48, tint: [0.96, 0.99, 1.05], c: [[0, 0, 0], [0, 1, 0], [1, 1, 0], [1, 0, 0]] },
 ];
 
-// The two halves of the world are lit differently on purpose: sunset amber on your side, cold
+// The two halves of the world are lit differently on purpose: hot sunset amber on your side, cold
 // blue-violet on the Reflection's side, so a glance across the wall reads which half you are on.
-const AMBER_SIDE = [1.2, 0.95, 0.73];
-const VIOLET_SIDE = [0.74, 0.79, 1.26];
+const AMBER_SIDE = [1.42, 0.92, 0.55];
+const VIOLET_SIDE = [0.64, 0.74, 1.46];
 
 const AO_LEVELS = [0.52, 0.68, 0.84, 1.0];
 const rgbCache = new Map();
