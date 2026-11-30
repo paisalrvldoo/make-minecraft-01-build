@@ -20,12 +20,12 @@ export function createTwinShards(scene) {
   const group = new THREE.Group();
   scene.add(group);
   const geo = new THREE.OctahedronGeometry(0.3, 0);
-  const mat = new THREE.MeshBasicMaterial({ color: 0xdffbff, toneMapped: false });
+  const mat = new THREE.MeshBasicMaterial({ color: 0xcaf2ff, toneMapped: false });
   const haloGeo = new THREE.OctahedronGeometry(0.5, 0);
-  const haloMat = new THREE.MeshBasicMaterial({ color: 0x7fe8ff, transparent: true, opacity: 0.16, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false });
+  const haloMat = new THREE.MeshBasicMaterial({ color: 0x7fe8ff, transparent: true, opacity: 0.12, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false });
   const tex = glowTexture();
   const beamGeo = new THREE.CylinderGeometry(0.11, 0.26, 9, 8, 1, true);
-  const beamMat = new THREE.MeshBasicMaterial({ color: 0x9ff0ff, transparent: true, opacity: 0.10, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, toneMapped: false });
+  const beamMat = new THREE.MeshBasicMaterial({ color: 0x9ff0ff, transparent: true, opacity: 0.06, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, toneMapped: false });
 
   const pairs = [];
 
@@ -49,9 +49,9 @@ export function createTwinShards(scene) {
         core.position.set(x, y, z);
         const halo = new THREE.Mesh(haloGeo, haloMat);
         halo.position.copy(core.position);
-        const sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, color: 0xbffaff, transparent: true, opacity: 0.9, blending: THREE.AdditiveBlending, depthWrite: false }));
+        const sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, color: 0xbffaff, transparent: true, opacity: 0.6, blending: THREE.AdditiveBlending, depthWrite: false }));
         sprite.position.copy(core.position);
-        sprite.scale.setScalar(1.7);
+        sprite.scale.setScalar(1.3);
         const beam = new THREE.Mesh(beamGeo, beamMat);
         beam.position.set(x, y + 4, z);
         for (const m of [core, halo, sprite, beam]) m.userData.baseY = m.position.y;
