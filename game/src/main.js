@@ -15,7 +15,7 @@ renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
 renderer.setSize(window.innerWidth, window.innerHeight);
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 1.02;
+renderer.toneMappingExposure = 0.82;
 
 const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(72, window.innerWidth / window.innerHeight, 0.08, 400);
@@ -57,6 +57,8 @@ if (shot) {
     game.update(1 / 60, input);
     composer.render();
     hud.update();
+    title.update();
+    end.update();
     if (frames > 4) window.__shotReady = true;
     requestAnimationFrame(settle);
   };
