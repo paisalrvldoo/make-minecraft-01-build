@@ -45,8 +45,8 @@ const COMPOSITE = /* glsl */ `
     vec3 base = texture2D(tScene, vUv).rgb;
     vec3 bloom = texture2D(tBloom, vUv).rgb;
     vec3 col = base + bloom * uStrength;
-    // A gentle warm lift in the shadows keeps the dusk palette from going muddy.
-    col = pow(max(col, 0.0), vec3(0.96));
+    // Keep the dusk palette intact: no shadow lift, a touch of contrast in the toe.
+    col = pow(max(col, 0.0), vec3(1.04));
     gl_FragColor = vec4(col, 1.0);
     #include <colorspace_fragment>
   }
@@ -71,7 +71,7 @@ export class GlowComposer {
 
     this.bright = new THREE.ShaderMaterial({
       vertexShader: VERT, fragmentShader: BRIGHT,
-      uniforms: { tScene: { value: this.sceneTarget.texture }, uThreshold: { value: 1.05 } },
+      uniforms: { tScene: { value: this.sceneTarget.texture }, uThreshold: { value: 1.1 } },
       depthTest: false, depthWrite: false,
     });
     this.blur = new THREE.ShaderMaterial({
@@ -84,7 +84,7 @@ export class GlowComposer {
       uniforms: {
         tScene: { value: this.sceneTarget.texture },
         tBloom: { value: this.brightTarget.texture },
-        uStrength: { value: 0.3 },
+        uStrength: { value: 0.16 },
       },
       depthTest: false, depthWrite: false,
     });
