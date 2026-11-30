@@ -45,8 +45,9 @@ const COMPOSITE = /* glsl */ `
     vec3 base = texture2D(tScene, vUv).rgb;
     vec3 bloom = texture2D(tBloom, vUv).rgb;
     vec3 col = base + bloom * uStrength;
-    // Keep the dusk palette intact: no shadow lift, a touch of contrast in the toe.
-    col = pow(max(col, 0.0), vec3(1.04));
+    // Keep the dusk palette intact: no shadow lift, a touch of contrast in the toe. The bloom is
+    // only a hint, so block faces and the HUD stay crisp instead of hazing over.
+    col = pow(max(col, 0.0), vec3(1.05));
     gl_FragColor = vec4(col, 1.0);
     #include <colorspace_fragment>
   }
@@ -71,7 +72,7 @@ export class GlowComposer {
 
     this.bright = new THREE.ShaderMaterial({
       vertexShader: VERT, fragmentShader: BRIGHT,
-      uniforms: { tScene: { value: this.sceneTarget.texture }, uThreshold: { value: 1.1 } },
+      uniforms: { tScene: { value: this.sceneTarget.texture }, uThreshold: { value: 1.42 } },
       depthTest: false, depthWrite: false,
     });
     this.blur = new THREE.ShaderMaterial({
@@ -84,7 +85,7 @@ export class GlowComposer {
       uniforms: {
         tScene: { value: this.sceneTarget.texture },
         tBloom: { value: this.brightTarget.texture },
-        uStrength: { value: 0.16 },
+        uStrength: { value: 0.075 },
       },
       depthTest: false, depthWrite: false,
     });
@@ -117,11 +118,11 @@ export class GlowComposer {
 
     const bw = this.brightTarget.width, bh = this.brightTarget.height;
     this.blur.uniforms.tInput.value = this.brightTarget.texture;
-    this.blur.uniforms.uDir.value.set(1.4 / bw, 0);
+    this.blur.uniforms.uDir.value.set(1.0 / bw, 0);
     this.draw(this.blur, this.blurTarget);
 
     this.blur.uniforms.tInput.value = this.blurTarget.texture;
-    this.blur.uniforms.uDir.value.set(0, 1.4 / bh);
+    this.blur.uniforms.uDir.value.set(0, 1.0 / bh);
     this.draw(this.blur, this.brightTarget);
 
     this.composite.uniforms.tBloom.value = this.brightTarget.texture;

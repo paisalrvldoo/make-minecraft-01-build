@@ -36,8 +36,9 @@ const fragment = /* glsl */ `
     col = mix(uLow, col, smoothstep(-0.06, 0.22, d.y));
 
     float sun = max(dot(d, normalize(uSunDir)), 0.0);
-    col += uSun * pow(sun, 420.0) * 1.1;
-    col += uSun * pow(sun, 9.0) * 0.16;
+    // The disc is kept just under clipping so it stays a sun and not a white hole.
+    col += uSun * pow(sun, 420.0) * 0.62;
+    col += uSun * pow(sun, 9.0) * 0.15;
     col += uSun * pow(sun, 2.0) * 0.09;
 
     // Below the horizon falls away into deep dusk haze, so the floating islands read as floating.
@@ -87,11 +88,12 @@ export function createSky(scene) {
   };
 }
 
-/** A warm low key light and a cool sky fill for the Reflection and props (voxels bake their own shade). */
+/** A warm low key light and a cool sky fill for the Reflection and props (voxels bake their own shade).
+ *  The key comes from the real island's sunset, the fill is the reflected side's blue-violet. */
 export function addWorldLights(scene) {
-  const key = new THREE.DirectionalLight(0xffb277, 1.45);
-  key.position.set(-24, 22, -46);
+  const key = new THREE.DirectionalLight(0xffa259, 1.6);
+  key.position.set(-26, 20, -46);
   scene.add(key);
-  const fill = new THREE.HemisphereLight(0x6f7cff, 0xff9a5c, 0.62);
+  const fill = new THREE.HemisphereLight(0x6a63ff, 0xff8a45, 0.58);
   scene.add(fill);
 }
